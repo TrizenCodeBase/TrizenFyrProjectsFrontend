@@ -57,9 +57,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       const response = await authService.login(credentials);
       setUser(response.data.user);
-      toast.success('Login successful!');
+      toast.success('Welcome back! You have been signed in successfully.');
     } catch (error: any) {
-      toast.error(error.message || 'Login failed');
+      // Don't show toast error here - let the form handle it
       throw error;
     } finally {
       setIsLoading(false);
@@ -71,9 +71,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       const response = await authService.register(userData);
       setUser(response.data.user);
-      toast.success('Registration successful!');
+      toast.success('Account created successfully! Welcome to Final Frontier Projects.');
     } catch (error: any) {
-      toast.error(error.message || 'Registration failed');
+      // Don't show toast error here - let the form handle it
       throw error;
     } finally {
       setIsLoading(false);

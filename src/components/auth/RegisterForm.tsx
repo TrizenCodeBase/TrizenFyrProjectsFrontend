@@ -13,13 +13,23 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Link } from 'react-router-dom';
 
 const registerSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters').max(50, 'Name must be less than 50 characters'),
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  confirmPassword: z.string(),
+  name: z.string()
+    .min(1, 'Full name is required')
+    .min(2, 'Name must be at least 2 characters long')
+    .max(50, 'Name must be less than 50 characters')
+    .regex(/^[a-zA-Z\s]+$/, 'Name can only contain letters and spaces'),
+  email: z.string()
+    .min(1, 'Email address is required')
+    .email('Please enter a valid email address (e.g., user@example.com)'),
+  password: z.string()
+    .min(1, 'Password is required')
+    .min(6, 'Password must be at least 6 characters long')
+    .regex(/^(?=.*[a-zA-Z])(?=.*\d)/, 'Password must contain at least one letter and one number'),
+  confirmPassword: z.string()
+    .min(1, 'Please confirm your password'),
   role: z.enum(['student', 'faculty', 'admin']).default('student'),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
+  message: "Passwords do not match. Please make sure both passwords are identical.",
   path: ["confirmPassword"],
 });
 
@@ -55,14 +65,20 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
     try {
       setError('');
       const { confirmPassword, ...registerData } = data;
-      await registerUser(registerData);
+      await registerUser({
+        name: registerData.name,
+        email: registerData.email,
+        password: registerData.password,
+        role: registerData.role,
+      });
       if (onSuccess) {
         onSuccess();
       } else {
         window.location.href = redirectTo;
       }
-    } catch (err: any) {
-      setError(err.message || 'Registration failed. Please try again.');
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error.message || 'Registration failed. Please try again.');
     }
   };
 
@@ -77,8 +93,10 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
+            <Alert variant="destructive" className="border-red-200 bg-red-50">
+              <AlertDescription className="text-red-800">
+                {error}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -96,7 +114,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
               />
             </div>
             {errors.name && (
-              <p className="text-sm text-destructive">{errors.name.message}</p>
+              <p className="text-sm text-red-600 mt-1">{errors.name.message}</p>
             )}
           </div>
 
@@ -114,7 +132,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
               />
             </div>
             {errors.email && (
-              <p className="text-sm text-destructive">{errors.email.message}</p>
+              <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
             )}
           </div>
 
@@ -135,7 +153,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
               </SelectContent>
             </Select>
             {errors.role && (
-              <p className="text-sm text-destructive">{errors.role.message}</p>
+              <p className="text-sm text-red-600 mt-1">{errors.role.message}</p>
             )}
           </div>
 
@@ -167,7 +185,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
               </Button>
             </div>
             {errors.password && (
-              <p className="text-sm text-destructive">{errors.password.message}</p>
+              <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
             )}
           </div>
 
@@ -199,7 +217,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
               </Button>
             </div>
             {errors.confirmPassword && (
-              <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
+              <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>
             )}
           </div>
 
