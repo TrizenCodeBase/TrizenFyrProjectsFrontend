@@ -1,5 +1,6 @@
 import { Mail, Phone, MapPin, Facebook, Twitter, Linkedin, Instagram, Github } from "lucide-react";
 import { Button } from "./ui/button";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
@@ -9,11 +10,13 @@ const Footer = () => {
           {/* Company Info */}
           <div className="space-y-6">
             <div className="flex items-center space-x-3">
-              <img 
-                src="/lovable-uploads/5388c539-cddb-44b2-8ad4-a1b8cfd37341.png" 
-                alt="TRIZEN Logo" 
-                className="h-10 w-auto"
-              />
+              <Link to="/">
+                <img 
+                  src="/lovable-uploads/5388c539-cddb-44b2-8ad4-a1b8cfd37341.png" 
+                  alt="TRIZEN Logo" 
+                  className="h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity duration-200"
+                />
+              </Link>
             </div>
             <p className="text-slate-300 text-sm leading-relaxed">
               Empowering students with innovative academic projects from B.Tech to PhD level. Complete solutions with source code, documentation, and 24/7 support.

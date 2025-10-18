@@ -100,11 +100,13 @@ const Navigation = () => {
         <div className="flex items-center justify-between py-4">
           {/* Logo and Navigation Menu - Left Aligned */}
           <div className="flex items-center gap-8">
-            <img 
-              src="/trizen-logo.png" 
-              alt="TRIZEN Logo" 
-              className="h-8 md:h-12 w-auto"
-            />
+            <Link to="/">
+              <img 
+                src="/trizen-logo.png" 
+                alt="TRIZEN Logo" 
+                className="h-8 md:h-12 w-auto cursor-pointer hover:opacity-80 transition-opacity duration-200"
+              />
+            </Link>
 
             {/* Desktop Navigation - Hidden on mobile */}
             <div className="hidden xl:flex items-center">
@@ -420,11 +422,13 @@ const Navigation = () => {
                 <div className="flex flex-col h-full">
                   {/* Mobile Header */}
                   <div className="flex items-center justify-between py-4 border-b border-border">
-                    <img 
-                      src="/lovable-uploads/5388c539-cddb-44b2-8ad4-a1b8cfd37341.png" 
-                      alt="TRIZEN Logo" 
-                      className="h-8 w-auto"
-                    />
+                    <Link to="/" onClick={() => setMobileMenuOpen(false)}>
+                      <img 
+                        src="/lovable-uploads/5388c539-cddb-44b2-8ad4-a1b8cfd37341.png" 
+                        alt="TRIZEN Logo" 
+                        className="h-8 w-auto cursor-pointer hover:opacity-80 transition-opacity duration-200"
+                      />
+                    </Link>
                   </div>
 
                   {/* Mobile Navigation */}
