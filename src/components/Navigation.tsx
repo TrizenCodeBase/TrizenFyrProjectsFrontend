@@ -8,10 +8,18 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Phone, Search, User, Menu, X, ChevronDown } from "lucide-react";
+import { Phone, Search, User, Menu, X, ChevronDown, ShoppingCart, Heart } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
+import { useWishlist } from "@/contexts/WishlistContext";
+import UserMenu from "@/components/auth/UserMenu";
+import { Link } from "react-router-dom";
 
 const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, user, logout } = useAuth();
+  const { totalItems } = useCart();
+  const { items: wishlistItems } = useWishlist();
 
   const MobileProjectSection = ({ title, items }: { title: string; items: { category: string; links: string[] }[] }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -72,10 +80,16 @@ const Navigation = () => {
                 <Search className="h-4 w-4 mr-2" />
                 <span className="hidden lg:inline">Search</span>
               </Button>
-              <Button variant="ghost" size="sm" className="text-foreground hover:bg-primary/10">
-                <User className="h-4 w-4 md:mr-2" />
-                <span className="hidden md:inline">Sign Up / Log In</span>
-              </Button>
+              {isAuthenticated ? (
+                <UserMenu />
+              ) : (
+                <Link to="/login">
+                  <Button variant="ghost" size="sm" className="text-foreground hover:bg-primary/10">
+                    <User className="h-4 w-4 md:mr-2" />
+                    <span className="hidden md:inline">Sign Up / Log In</span>
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -359,6 +373,30 @@ const Navigation = () => {
 
           {/* Right side buttons - Responsive */}
           <div className="flex items-center gap-2 md:gap-4">
+            {/* Cart Button */}
+            <Link to="/cart">
+              <Button variant="outline" size="sm" className="relative">
+                <ShoppingCart className="h-4 w-4" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {totalItems}
+                  </span>
+                )}
+              </Button>
+            </Link>
+
+            {/* Wishlist Button */}
+            <Link to="/wishlist">
+              <Button variant="outline" size="sm" className="relative">
+                <Heart className="h-4 w-4" />
+                {wishlistItems.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {wishlistItems.length}
+                  </span>
+                )}
+              </Button>
+            </Link>
+
             <Button 
               variant="default" 
               size="sm" 
@@ -463,6 +501,53 @@ const Navigation = () => {
                           <Phone className="h-5 w-5" />
                           <span>+91 8639648822</span>
                         </div>
+                        
+                        {/* Mobile Cart & Wishlist */}
+                        <div className="flex gap-2">
+                          <Link to="/cart" className="flex-1">
+                            <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium">
+                              <ShoppingCart className="h-4 w-4 mr-2" />
+                              Cart {totalItems > 0 && `(${totalItems})`}
+                            </Button>
+                          </Link>
+                          <Link to="/wishlist" className="flex-1">
+                            <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium">
+                              <Heart className="h-4 w-4 mr-2" />
+                              Wishlist {wishlistItems.length > 0 && `(${wishlistItems.length})`}
+                            </Button>
+                          </Link>
+                        </div>
+
+                        {/* Mobile Auth Section */}
+                        {isAuthenticated ? (
+                          <div className="space-y-2">
+                            <div className="text-center">
+                              <p className="text-sm font-medium">{user?.name}</p>
+                              <p className="text-xs text-muted-foreground capitalize">{user?.role}</p>
+                            </div>
+                            <Button 
+                              variant="outline" 
+                              className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium"
+                              onClick={logout}
+                            >
+                              Logout
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <Link to="/login" className="block">
+                              <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium">
+                                Sign In
+                              </Button>
+                            </Link>
+                            <Link to="/register" className="block">
+                              <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium">
+                                Sign Up
+                              </Button>
+                            </Link>
+                          </div>
+                        )}
+                        
                         <Button 
                           className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
                           onClick={() => window.open('https://wa.me/918639648822', '_blank')}

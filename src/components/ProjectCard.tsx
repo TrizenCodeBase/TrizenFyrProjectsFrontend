@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Code, FileText, Star, Users } from "lucide-react";
+import ProjectActionButtons from "@/components/cart/ProjectActionButtons";
+import { Project } from "@/contexts/CartContext";
 
 interface ProjectCardProps {
   project: {
@@ -17,10 +19,15 @@ interface ProjectCardProps {
     featured?: boolean;
     hasSourceCode: boolean;
     hasDocumentation: boolean;
+    price?: number;
+    image?: string;
+    features?: string[];
+    deliverables?: string[];
   };
+  showCartActions?: boolean;
 }
 
-const ProjectCard = ({ project }: ProjectCardProps) => {
+const ProjectCard = ({ project, showCartActions = false }: ProjectCardProps) => {
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case 'Beginner': return 'bg-green-100 text-green-800';
@@ -100,25 +107,56 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
               {project.enrolledCount} enrolled
             </span>
           </div>
+
+          {/* Price */}
+          {project.price && (
+            <div className="mb-3">
+              <span className="text-2xl font-bold text-orange-600">
+                ₹{project.price.toLocaleString()}
+              </span>
+              <span className="text-sm text-gray-500 ml-2">per project</span>
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}
         <div className="ml-4 flex flex-col gap-2 min-w-[120px]">
-          <Button 
-            size="sm" 
-            className="bg-orange-600 hover:bg-orange-700 text-white"
-            onClick={() => window.open('https://wa.me/918639648822', '_blank')}
-          >
-            View Details
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="text-xs border-orange-200 text-orange-600 hover:bg-orange-50"
-            onClick={() => window.open('https://wa.me/918639648822', '_blank')}
-          >
-            Quick Enquiry
-          </Button>
+          {showCartActions && project.price ? (
+            <ProjectActionButtons 
+              project={{
+                id: project.id,
+                title: project.title,
+                description: project.description,
+                price: project.price,
+                image: project.image,
+                category: project.domain,
+                technology: project.technologies,
+                domain: project.domain,
+                code: project.code,
+                features: project.features || [],
+                deliverables: project.deliverables || []
+              }}
+              layout="vertical"
+            />
+          ) : (
+            <>
+              <Button 
+                size="sm" 
+                className="bg-orange-600 hover:bg-orange-700 text-white"
+                onClick={() => window.open('https://wa.me/918639648822', '_blank')}
+              >
+                View Details
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="text-xs border-orange-200 text-orange-600 hover:bg-orange-50"
+                onClick={() => window.open('https://wa.me/918639648822', '_blank')}
+              >
+                Quick Enquiry
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>

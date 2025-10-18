@@ -2,6 +2,16 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Play } from "lucide-react";
 
 const HeroSection = () => {
+  const scrollToProjectDomains = () => {
+    const element = document.getElementById('project-domains');
+    if (element) {
+      element.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
   return (
     <section className="relative min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white overflow-hidden">
       {/* Using our color palette: dark blues instead of pure black */}
@@ -23,17 +33,17 @@ const HeroSection = () => {
           <div className="animate-fade-in delay-100">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
               <span className="bg-gradient-to-r from-white via-teal-300 to-cyan-300 bg-clip-text text-transparent">
-                Innovative Final Year Projects
+                Innovative Academic Projects
               </span>
             </h1>
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-slate-300 mb-2">
-              for B.Tech Students
+              for B.Tech, M.Tech & PhD Students
             </h2>
           </div>
 
           {/* Subtext with Dark Theme Support */}
           <p className="text-lg md:text-xl text-slate-300 mb-12 max-w-4xl mx-auto leading-relaxed animate-fade-in delay-200">
-            Get ready for your final year with industry-relevant projects in cutting-edge domains like 
+            From undergraduate final year projects to advanced research projects, explore industry-relevant solutions in cutting-edge domains like 
             <span className="font-semibold text-teal-300 bg-teal-500/20 px-2 py-1 rounded-md"> AI/ML, IoT, Cloud, Blockchain</span>, and more.
           </p>
 
@@ -42,6 +52,7 @@ const HeroSection = () => {
             <Button 
               size="lg" 
               className="bg-teal-600 text-white hover:bg-teal-700 shadow-lg hover:shadow-teal-500/25 group px-8 py-6 text-lg font-semibold transition-all duration-300"
+              onClick={scrollToProjectDomains}
             >
               Browse Projects
               <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -63,15 +74,15 @@ const HeroSection = () => {
             <div className="flex flex-wrap justify-center items-center gap-8 text-slate-300 text-sm md:text-base">
               <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 border border-white/20">
                 <div className="w-2 h-2 bg-teal-400 rounded-full animate-pulse"></div>
-                <span>100+ Successful Projects</span>
+                <span>500+ Academic Projects</span>
               </div>
               <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 border border-white/20">
                 <div className="w-2 h-2 bg-teal-400 rounded-full animate-pulse delay-200"></div>
-                <span>Industry Expert Support</span>
+                <span>B.Tech to PhD Level</span>
               </div>
               <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 border border-white/20">
                 <div className="w-2 h-2 bg-teal-400 rounded-full animate-pulse delay-400"></div>
-                <span>Complete Documentation</span>
+                <span>Research & Industry Ready</span>
               </div>
             </div>
           </div>

@@ -23,7 +23,7 @@ const ProcessSection = () => {
     },
     {
       icon: Trophy,
-      title: "Succeed in Your Final Year",
+      title: "Succeed in Your Academic Journey",
       description: "Get ready to present with confidence and ace your project evaluation",
       number: "04"
     }
@@ -38,7 +38,7 @@ const ProcessSection = () => {
             How It Works
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Simple 4-step process to get your dream final year project completed successfully
+            Simple 4-step process to get your dream academic project completed successfully
           </p>
         </div>
 
@@ -85,7 +85,7 @@ const ProcessSection = () => {
               Ready to Start Your Project Journey?
             </h3>
             <p className="text-muted-foreground mb-6">
-              Join hundreds of students who have successfully completed their final year projects with our guidance
+              Join hundreds of students who have successfully completed their academic projects with our guidance
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">

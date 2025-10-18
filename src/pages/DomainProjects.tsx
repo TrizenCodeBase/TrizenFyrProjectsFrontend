@@ -24,7 +24,9 @@ import {
   Download,
   Phone,
   Mail,
-  Award
+  Award,
+  ShoppingCart,
+  Heart
 } from 'lucide-react';
 import { problemService, ProblemStatement, ProblemFilters } from '@/services/problemService';
 import Navigation from '@/components/Navigation';
@@ -32,6 +34,10 @@ import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import UrgencyBanner from '@/components/UrgencyBanner';
 import SocialProofNotification from '@/components/SocialProofNotification';
+import { useCart } from '@/contexts/CartContext';
+import { useWishlist } from '@/contexts/WishlistContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const DomainProjects = () => {
   const { domain } = useParams<{ domain: string }>();
@@ -42,6 +48,11 @@ const DomainProjects = () => {
     page: 1,
     limit: 20
   });
+
+  const { addToCart, isInCart } = useCart();
+  const { addToWishlist, isInWishlist } = useWishlist();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   // Fetch problems for this domain
   const { data: problemsData, isLoading, error } = useQuery({
@@ -74,6 +85,53 @@ const DomainProjects = () => {
       [key]: value === 'all' ? undefined : value,
       page: 1
     }));
+  };
+
+  // Cart and Wishlist handlers
+  const handleAddToCart = (project: ProblemStatement) => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    
+    const projectData = {
+      id: project.id,
+      title: project.title,
+      description: project.abstract,
+      price: 15000, // Default price
+      image: undefined,
+      category: project.category,
+      technology: project.technologies,
+      domain: project.domain,
+      code: project.id,
+      features: project.deliverables || [],
+      deliverables: project.deliverables || []
+    };
+    
+    addToCart(projectData);
+  };
+
+  const handleAddToWishlist = (project: ProblemStatement) => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    
+    const projectData = {
+      id: project.id,
+      title: project.title,
+      description: project.abstract,
+      price: 15000, // Default price
+      image: undefined,
+      category: project.category,
+      technology: project.technologies,
+      domain: project.domain,
+      code: project.id,
+      features: project.deliverables || [],
+      deliverables: project.deliverables || []
+    };
+    
+    addToWishlist(projectData);
   };
 
   const getDomainStats = () => {
@@ -326,6 +384,14 @@ const DomainProjects = () => {
                           </div>
                         </div>
 
+                        {/* Price Display */}
+                        <div className="mb-3">
+                          <span className="text-2xl font-bold text-orange-600">
+                            ₹15,000
+                          </span>
+                          <span className="text-sm text-gray-500 ml-2">per project</span>
+                        </div>
+
                         {/* Action Buttons */}
                         <div className="ml-4 flex flex-col gap-2 min-w-[120px]">
                           <Button 
@@ -345,6 +411,37 @@ const DomainProjects = () => {
                           >
                             Quick Enquiry
                           </Button>
+                          
+                          {/* Cart and Wishlist Actions */}
+                          <div className="flex gap-1 mt-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className={`flex-1 text-xs ${
+                                isInCart(project.id) 
+                                  ? 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100' 
+                                  : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                              }`}
+                              onClick={() => handleAddToCart(project)}
+                            >
+                              <ShoppingCart className="h-3 w-3 mr-1" />
+                              {isInCart(project.id) ? 'In Cart' : 'Cart'}
+                            </Button>
+                            
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className={`flex-1 text-xs ${
+                                isInWishlist(project.id) 
+                                  ? 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' 
+                                  : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                              }`}
+                              onClick={() => handleAddToWishlist(project)}
+                            >
+                              <Heart className={`h-3 w-3 mr-1 ${isInWishlist(project.id) ? 'fill-current' : ''}`} />
+                              {isInWishlist(project.id) ? 'Saved' : 'Save'}
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>

@@ -28,7 +28,7 @@ const LeadCaptureSection = () => {
               Interested in a Project?
             </h2>
             <p className="text-xl text-muted-foreground">
-              Let's get started on your journey to final year success!
+              Let's get started on your journey to academic success!
             </p>
           </div>
 

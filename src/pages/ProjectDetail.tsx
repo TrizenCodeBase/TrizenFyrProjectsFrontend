@@ -21,14 +21,25 @@ import {
   FileText,
   Settings,
   Video,
-  ShoppingCart
+  ShoppingCart,
+  Heart
 } from 'lucide-react';
 import { problemService } from '@/services/problemService';
 import { useState } from 'react';
+import { useCart } from '@/contexts/CartContext';
+import { useWishlist } from '@/contexts/WishlistContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import FloatingActionButtons from '@/components/cart/FloatingActionButtons';
 
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState('overview');
+  const { addToCart, isInCart } = useCart();
+  const { addToWishlist, isInWishlist } = useWishlist();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   // Fetch project details
   const { data: project, isLoading, error } = useQuery({
@@ -60,6 +71,57 @@ const ProjectDetail = () => {
       case 'Capstone': return 'bg-orange-100 text-orange-800 border-orange-200';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
+  };
+
+  // Cart and Wishlist handlers
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    
+    if (!project) return;
+    
+    const projectData = {
+      id: project.id,
+      title: project.title,
+      description: project.abstract,
+      price: 15000, // Default price - you can make this dynamic
+      image: undefined,
+      category: project.category,
+      technology: project.technologies,
+      domain: project.domain,
+      code: project.id,
+      features: project.deliverables || [],
+      deliverables: project.deliverables || []
+    };
+    
+    addToCart(projectData);
+  };
+
+  const handleAddToWishlist = () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    
+    if (!project) return;
+    
+    const projectData = {
+      id: project.id,
+      title: project.title,
+      description: project.abstract,
+      price: 15000, // Default price - you can make this dynamic
+      image: undefined,
+      category: project.category,
+      technology: project.technologies,
+      domain: project.domain,
+      code: project.id,
+      features: project.deliverables || [],
+      deliverables: project.deliverables || []
+    };
+    
+    addToWishlist(projectData);
   };
 
   if (isLoading) {
@@ -390,15 +452,52 @@ const ProjectDetail = () => {
                   </div>
                   <h3 className="text-2xl font-bold text-gray-900 mb-4">Get This Project</h3>
                   <p className="text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-                    Ready to start working on this project? Contact us to discuss customization options, 
-                    get detailed documentation, or acquire the complete project package with source code, 
-                    documentation, and implementation guidance.
+                    Ready to start working on this project? Add it to your cart for immediate purchase or save it to your wishlist for later. 
+                    You can also contact us to discuss customization options, get detailed documentation, or acquire the complete project package.
                   </p>
                   
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  {/* Price Display */}
+                  <div className="mb-8">
+                    <div className="text-4xl font-bold text-purple-600 mb-2">₹15,000</div>
+                    <div className="text-gray-500">Complete project package</div>
+                  </div>
+                  
+                  {/* Cart and Wishlist Actions */}
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
                     <Button 
                       size="lg"
-                      className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3"
+                      className={`px-8 py-3 ${
+                        isInCart(project?.id || '') 
+                          ? 'bg-green-600 hover:bg-green-700 text-white' 
+                          : 'bg-purple-600 hover:bg-purple-700 text-white'
+                      }`}
+                      onClick={handleAddToCart}
+                    >
+                      <ShoppingCart className="mr-2 h-5 w-5" />
+                      {isInCart(project?.id || '') ? 'In Cart' : 'Add to Cart'}
+                    </Button>
+                    
+                    <Button 
+                      variant="outline" 
+                      size="lg"
+                      className={`px-8 py-3 ${
+                        isInWishlist(project?.id || '') 
+                          ? 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' 
+                          : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                      }`}
+                      onClick={handleAddToWishlist}
+                    >
+                      <Heart className={`mr-2 h-5 w-5 ${isInWishlist(project?.id || '') ? 'fill-current' : ''}`} />
+                      {isInWishlist(project?.id || '') ? 'In Wishlist' : 'Add to Wishlist'}
+                    </Button>
+                  </div>
+                  
+                  {/* Additional Actions */}
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button 
+                      variant="outline" 
+                      size="lg"
+                      className="border-purple-300 text-purple-700 hover:bg-purple-50 px-8 py-3"
                       onClick={() => window.open('https://wa.me/918639648822', '_blank')}
                     >
                       <MessageCircle className="mr-2 h-5 w-5" />
@@ -408,6 +507,7 @@ const ProjectDetail = () => {
                       variant="outline" 
                       size="lg"
                       className="border-purple-300 text-purple-700 hover:bg-purple-50 px-8 py-3"
+                      onClick={() => navigate('/')}
                     >
                       <ExternalLink className="mr-2 h-5 w-5" />
                       View All Projects
@@ -444,12 +544,79 @@ const ProjectDetail = () => {
                       {relatedProject.abstract}
                     </p>
                     
-                    <Button asChild variant="outline" size="sm" className="w-full">
-                      <Link to={`/projects/${relatedProject.id}`}>
-                        View Details
-                        <ExternalLink className="ml-2 h-4 w-4" />
-                      </Link>
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button asChild variant="outline" size="sm" className="flex-1">
+                        <Link to={`/projects/${relatedProject.id}`}>
+                          View Details
+                          <ExternalLink className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                      
+                      {/* Quick Add to Cart/Wishlist for Related Projects */}
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className={`${
+                          isInCart(relatedProject.id) 
+                            ? 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100' 
+                            : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                        }`}
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            navigate('/login');
+                            return;
+                          }
+                          const projectData = {
+                            id: relatedProject.id,
+                            title: relatedProject.title,
+                            description: relatedProject.abstract,
+                            price: 15000,
+                            image: undefined,
+                            category: relatedProject.category,
+                            technology: relatedProject.technologies,
+                            domain: relatedProject.domain,
+                            code: relatedProject.id,
+                            features: relatedProject.deliverables || [],
+                            deliverables: relatedProject.deliverables || []
+                          };
+                          addToCart(projectData);
+                        }}
+                      >
+                        <ShoppingCart className="h-4 w-4" />
+                      </Button>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className={`${
+                          isInWishlist(relatedProject.id) 
+                            ? 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' 
+                            : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                        }`}
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            navigate('/login');
+                            return;
+                          }
+                          const projectData = {
+                            id: relatedProject.id,
+                            title: relatedProject.title,
+                            description: relatedProject.abstract,
+                            price: 15000,
+                            image: undefined,
+                            category: relatedProject.category,
+                            technology: relatedProject.technologies,
+                            domain: relatedProject.domain,
+                            code: relatedProject.id,
+                            features: relatedProject.deliverables || [],
+                            deliverables: relatedProject.deliverables || []
+                          };
+                          addToWishlist(projectData);
+                        }}
+                      >
+                        <Heart className={`h-4 w-4 ${isInWishlist(relatedProject.id) ? 'fill-current' : ''}`} />
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
@@ -457,6 +624,25 @@ const ProjectDetail = () => {
           </div>
         )}
       </div>
+
+      {/* Floating Action Buttons */}
+      {project && isAuthenticated && (
+        <FloatingActionButtons
+          project={{
+            id: project.id,
+            title: project.title,
+            description: project.abstract,
+            price: 15000,
+            image: undefined,
+            category: project.category,
+            technology: project.technologies,
+            domain: project.domain,
+            code: project.id,
+            features: project.deliverables || [],
+            deliverables: project.deliverables || []
+          }}
+        />
+      )}
     </div>
   );
 };

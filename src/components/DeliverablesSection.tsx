@@ -50,7 +50,7 @@ const DeliverablesSection = () => {
             What Students Get
           </h2>
           <p className="text-lg text-slate-300 max-w-3xl mx-auto">
-            Complete project package with everything you need to successfully complete and present your final year project
+            Complete project package with everything you need to successfully complete and present your academic project
           </p>
         </div>
 

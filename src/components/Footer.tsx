@@ -16,7 +16,7 @@ const Footer = () => {
               />
             </div>
             <p className="text-slate-300 text-sm leading-relaxed">
-              Empowering B.Tech students with innovative final year projects. Complete solutions with source code, documentation, and 24/7 support.
+              Empowering students with innovative academic projects from B.Tech to PhD level. Complete solutions with source code, documentation, and 24/7 support.
             </p>
             <div className="flex space-x-4">
               <a 
