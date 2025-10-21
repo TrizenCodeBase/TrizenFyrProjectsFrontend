@@ -254,10 +254,10 @@ const DomainProjects = () => {
       </div>
 
       {/* Main Content */}
-      <div className="container mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="container mx-auto px-4 sm:px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Main Content - 3 columns */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 order-2 lg:order-1">
             <div className="bg-white rounded-lg shadow-sm p-6">
               {/* Header */}
               <div className="mb-6">
@@ -270,52 +270,55 @@ const DomainProjects = () => {
                 </p>
               </div>
               
-              {/* Search and Filters */}
+              {/* Search and Filters - Mobile optimized */}
               <div className="bg-gray-50 p-4 rounded-lg mb-6">
-                <div className="flex gap-4 items-center mb-4">
-                  <div className="flex-1 relative">
+                <div className="flex flex-col sm:flex-row gap-4 items-center mb-4">
+                  <div className="flex-1 relative w-full">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                     <Input
-                      placeholder="Search projects by title, technology, or keywords..."
+                      placeholder="Search projects..."
                       value={searchQuery}
                       onChange={(e) => handleSearch(e.target.value)}
-                      className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent w-full"
                     />
                   </div>
                   <Button 
                     variant="outline" 
-                    className="flex items-center gap-2 border-orange-200 text-orange-600 hover:bg-orange-50"
+                    className="flex items-center gap-2 border-orange-200 text-orange-600 hover:bg-orange-50 w-full sm:w-auto"
                   >
                     <Download className="h-4 w-4" />
-                    Download Titles
+                    <span className="hidden sm:inline">Download Titles</span>
+                    <span className="sm:hidden">Download</span>
                   </Button>
                 </div>
                 
-                {/* Filter Tags */}
-                <div className="flex items-center gap-2 flex-wrap">
+                {/* Filter Tags - Mobile responsive */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Filter className="h-4 w-4" />
                     <span>Filter by:</span>
                   </div>
-                  {['All', 'Advanced', 'Intermediate', 'Beginner'].map(filter => (
-                    <button
-                      key={filter}
-                      onClick={() => {
-                        if (filter === 'All') {
-                          setFilters(prev => ({ ...prev, difficulty: undefined, page: 1 }));
-                        } else {
-                          setFilters(prev => ({ ...prev, difficulty: filter as 'Beginner' | 'Intermediate' | 'Advanced', page: 1 }));
-                        }
-                      }}
-                      className={`px-3 py-1 text-xs rounded-full transition-all duration-200 ${
-                        (filter === 'All' && !filters.difficulty) || filters.difficulty === filter
-                          ? 'bg-orange-100 text-orange-800 border border-orange-200'
-                          : 'bg-white border border-gray-300 text-gray-700 hover:bg-orange-50 hover:border-orange-200'
-                      }`}
-                    >
-                      {filter}
-                    </button>
-                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    {['All', 'Advanced', 'Intermediate', 'Beginner'].map(filter => (
+                      <button
+                        key={filter}
+                        onClick={() => {
+                          if (filter === 'All') {
+                            setFilters(prev => ({ ...prev, difficulty: undefined, page: 1 }));
+                          } else {
+                            setFilters(prev => ({ ...prev, difficulty: filter as 'Beginner' | 'Intermediate' | 'Advanced', page: 1 }));
+                          }
+                        }}
+                        className={`px-3 py-1 text-xs rounded-full transition-all duration-200 whitespace-nowrap ${
+                          (filter === 'All' && !filters.difficulty) || filters.difficulty === filter
+                            ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                            : 'bg-white border border-gray-300 text-gray-700 hover:bg-orange-50 hover:border-orange-200'
+                        }`}
+                      >
+                        {filter}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -324,37 +327,54 @@ const DomainProjects = () => {
                 {problemsData?.data && problemsData.data.length > 0 ? (
                   problemsData.data.map((project: ProblemStatement) => (
                     <div key={project._id} className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all duration-300 group">
-                      <div className="flex justify-between items-start mb-3">
-                        <div className="flex-1">
-                          {/* Header with badges */}
-                          <div className="flex items-center gap-2 mb-2 flex-wrap">
-                            <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-medium">
-                              {project.id}
-                            </span>
-                            <span className="text-xs text-gray-500 flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              8-10 weeks
-                            </span>
-                            <span className={`text-xs px-2 py-1 rounded-full font-medium ${getDifficultyColor(project.difficulty || 'Intermediate')}`}>
-                              {project.difficulty || 'Intermediate'}
-                            </span>
-                            <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full font-medium">
-                              ⭐ Featured
-                            </span>
+                      {/* Mobile-first responsive layout */}
+                      <div className="space-y-4">
+                        {/* Header with badges and price - Mobile optimized */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                          <div className="flex-1">
+                            {/* Header with badges */}
+                            <div className="flex items-center gap-2 mb-2 flex-wrap">
+                              <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-medium">
+                                {project.id}
+                              </span>
+                              <span className="text-xs text-gray-500 flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                8-10 weeks
+                              </span>
+                              <span className={`text-xs px-2 py-1 rounded-full font-medium ${getDifficultyColor(project.difficulty || 'Intermediate')}`}>
+                                {project.difficulty || 'Intermediate'}
+                              </span>
+                              <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full font-medium">
+                                ⭐ Featured
+                              </span>
+                            </div>
+
+                            {/* Title */}
+                            <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-orange-600 transition-colors">
+                              {project.title}
+                            </h3>
+
+                            {/* Description */}
+                            <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                              {project.abstract}
+                            </p>
                           </div>
 
-                          {/* Title */}
-                          <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-orange-600 transition-colors">
-                            {project.title}
-                          </h3>
+                          {/* Price Display - Mobile responsive */}
+                          <div className="flex sm:flex-col items-center sm:items-end gap-2">
+                            <div className="text-right">
+                              <span className="text-xl sm:text-2xl font-bold text-orange-600">
+                                ₹15,000
+                              </span>
+                              <span className="text-sm text-gray-500 ml-1 sm:ml-2">per project</span>
+                            </div>
+                          </div>
+                        </div>
 
-                          {/* Description */}
-                          <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                            {project.abstract}
-                          </p>
-
+                        {/* Technologies and Features - Mobile optimized */}
+                        <div className="space-y-3">
                           {/* Technologies */}
-                          <div className="flex flex-wrap gap-1 mb-3">
+                          <div className="flex flex-wrap gap-1">
                             {project.technologies.slice(0, 4).map(tech => (
                               <span key={tech} className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
                                 {tech}
@@ -368,7 +388,7 @@ const DomainProjects = () => {
                           </div>
 
                           {/* Features */}
-                          <div className="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                          <div className="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
                             <span className="flex items-center gap-1 text-green-600">
                               <Code className="h-3 w-3" />
                               Source Code
@@ -384,19 +404,11 @@ const DomainProjects = () => {
                           </div>
                         </div>
 
-                        {/* Price Display */}
-                        <div className="mb-3">
-                          <span className="text-2xl font-bold text-orange-600">
-                            ₹15,000
-                          </span>
-                          <span className="text-sm text-gray-500 ml-2">per project</span>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="ml-4 flex flex-col gap-2 min-w-[120px]">
+                        {/* Action Buttons - Mobile responsive grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <Button 
                             size="sm" 
-                            className="bg-orange-600 hover:bg-orange-700 text-white"
+                            className="bg-orange-600 hover:bg-orange-700 text-white col-span-1 sm:col-span-2 lg:col-span-1"
                             asChild
                           >
                             <Link to={`/projects/${project.id}`}>
@@ -406,42 +418,40 @@ const DomainProjects = () => {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="text-xs border-orange-200 text-orange-600 hover:bg-orange-50"
+                            className="text-xs border-orange-200 text-orange-600 hover:bg-orange-50 col-span-1"
                             onClick={() => window.open('https://wa.me/918639648822', '_blank')}
                           >
                             Quick Enquiry
                           </Button>
                           
-                          {/* Cart and Wishlist Actions */}
-                          <div className="flex gap-1 mt-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className={`flex-1 text-xs ${
-                                isInCart(project.id) 
-                                  ? 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100' 
-                                  : 'border-purple-300 text-purple-700 hover:bg-purple-50'
-                              }`}
-                              onClick={() => handleAddToCart(project)}
-                            >
-                              <ShoppingCart className="h-3 w-3 mr-1" />
-                              {isInCart(project.id) ? 'In Cart' : 'Cart'}
-                            </Button>
-                            
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className={`flex-1 text-xs ${
-                                isInWishlist(project.id) 
-                                  ? 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' 
-                                  : 'border-purple-300 text-purple-700 hover:bg-purple-50'
-                              }`}
-                              onClick={() => handleAddToWishlist(project)}
-                            >
-                              <Heart className={`h-3 w-3 mr-1 ${isInWishlist(project.id) ? 'fill-current' : ''}`} />
-                              {isInWishlist(project.id) ? 'Saved' : 'Save'}
-                            </Button>
-                          </div>
+                          {/* Cart and Wishlist Actions - Mobile optimized */}
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className={`text-xs col-span-1 ${
+                              isInCart(project.id) 
+                                ? 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100' 
+                                : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                            }`}
+                            onClick={() => handleAddToCart(project)}
+                          >
+                            <ShoppingCart className="h-3 w-3 mr-1" />
+                            {isInCart(project.id) ? 'In Cart' : 'Cart'}
+                          </Button>
+                          
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className={`text-xs col-span-1 ${
+                              isInWishlist(project.id) 
+                                ? 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' 
+                                : 'border-purple-300 text-purple-700 hover:bg-purple-50'
+                            }`}
+                            onClick={() => handleAddToWishlist(project)}
+                          >
+                            <Heart className={`h-3 w-3 mr-1 ${isInWishlist(project.id) ? 'fill-current' : ''}`} />
+                            {isInWishlist(project.id) ? 'Saved' : 'Save'}
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -504,40 +514,43 @@ const DomainProjects = () => {
             </div>
           </div>
           
-          {/* Sidebar - 1 column */}
-          <div className="space-y-6">
-            {/* CTA Section */}
+          {/* Sidebar - 1 column - Mobile responsive */}
+          <div className="space-y-6 order-1 lg:order-2">
+            {/* CTA Section - Mobile responsive */}
             <div className="sticky top-4 bg-white border border-gray-200 rounded-lg p-4 shadow-lg">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                 <span className="text-orange-600">🚀</span>
-                Ready to Start Your Project?
+                <span className="text-sm sm:text-base">Ready to Start Your Project?</span>
               </h3>
               
               <div className="space-y-2 mb-4">
                 <Button 
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  className="w-full bg-green-600 hover:bg-green-700 text-white text-sm"
                   onClick={() => window.open('tel:+918639648822', '_self')}
                 >
                   <Phone className="h-4 w-4 mr-2" />
-                  Call Now: +91 8639648822
+                  <span className="hidden sm:inline">Call Now: +91 8639648822</span>
+                  <span className="sm:hidden">Call Now</span>
                 </Button>
                 
                 <Button 
                   variant="outline" 
-                  className="w-full border-green-200 text-green-600 hover:bg-green-50"
+                  className="w-full border-green-200 text-green-600 hover:bg-green-50 text-sm"
                   onClick={() => window.open('https://wa.me/918639648822', '_blank')}
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
-                  WhatsApp Chat
+                  <span className="hidden sm:inline">WhatsApp Chat</span>
+                  <span className="sm:hidden">WhatsApp</span>
                 </Button>
                 
                 <Button 
                   variant="outline" 
-                  className="w-full border-blue-200 text-blue-600 hover:bg-blue-50"
+                  className="w-full border-blue-200 text-blue-600 hover:bg-blue-50 text-sm"
                   onClick={() => window.open('mailto:support@trizenventures.com', '_self')}
                 >
                   <Mail className="h-4 w-4 mr-2" />
-                  Email Us
+                  <span className="hidden sm:inline">Email Us</span>
+                  <span className="sm:hidden">Email</span>
                 </Button>
               </div>
 

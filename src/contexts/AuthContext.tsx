@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import authService, { User, LoginCredentials, RegisterData } from '@/services/authService';
+import { analyticsService } from '@/services/analyticsService';
 import { toast } from 'sonner';
 
 interface AuthContextType {
@@ -57,6 +58,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       const response = await authService.login(credentials);
       setUser(response.data.user);
+      
+      // Track login event
+      await analyticsService.trackLogin('email', response.data.user.id);
+      
       toast.success('Welcome back! You have been signed in successfully.');
     } catch (error: any) {
       // Don't show toast error here - let the form handle it
@@ -71,6 +76,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       const response = await authService.register(userData);
       setUser(response.data.user);
+      
+      // Track signup event
+      await analyticsService.trackSignup('website', response.data.user.id);
+      
       toast.success('Account created successfully! Welcome to Final Frontier Projects.');
     } catch (error: any) {
       // Don't show toast error here - let the form handle it

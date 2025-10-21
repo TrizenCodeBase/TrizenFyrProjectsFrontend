@@ -17,8 +17,12 @@ import {
   Users
 } from "lucide-react";
 import { problemService } from "@/services/problemService";
+import { analyticsService } from "@/services/analyticsService";
+import { useAuth } from "@/contexts/AuthContext";
 
 const ProjectDomainsSection = () => {
+  const { user } = useAuth();
+  
   // Fetch domain statistics
   const { data: domainStats, isLoading, error } = useQuery({
     queryKey: ['domain-stats'],
@@ -27,6 +31,11 @@ const ProjectDomainsSection = () => {
     retryDelay: 1000,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  // Track domain clicks for analytics
+  const handleDomainClick = async (domainTitle: string) => {
+    await analyticsService.trackDomainClick(domainTitle, user?.id);
+  };
 
   const domains = [
     {
@@ -104,9 +113,12 @@ const ProjectDomainsSection = () => {
             const projectCount = getProjectCount(domain.title);
             
             return (
-              <Link to={`/projects/domain/${encodeURIComponent(domain.title)}`}>
+              <Link 
+                key={domain.title} 
+                to={`/projects/domain/${encodeURIComponent(domain.title)}`}
+                onClick={() => handleDomainClick(domain.title)}
+              >
                 <Card 
-                  key={index} 
                   className="card-hover cursor-pointer border-2 hover:border-primary/20 group animate-slide-up"
                   style={{animationDelay: `${index * 0.1}s`}}
                 >

@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 const loginSchema = z.object({
   email: z.string()
@@ -29,6 +29,8 @@ interface LoginFormProps {
 
 const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, redirectTo = '/dashboard' }) => {
   const { login, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string>('');
 
@@ -47,10 +49,14 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, redirectTo = '/dashboa
         email: data.email,
         password: data.password,
       });
+      
+      // Get redirect path from location state or use default
+      const redirectPath = location.state?.from || redirectTo;
+      
       if (onSuccess) {
         onSuccess();
       } else {
-        window.location.href = redirectTo;
+        navigate(redirectPath, { replace: true });
       }
     } catch (err: unknown) {
       const error = err as Error;

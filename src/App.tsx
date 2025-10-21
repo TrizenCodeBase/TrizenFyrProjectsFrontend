@@ -6,9 +6,13 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
+import { LeadCapturePopup } from "@/components/LeadCapturePopup";
+import { useLeadCapture } from "@/hooks/useLeadCapture";
+import SignupGate from "@/components/auth/SignupGate";
 import Index from "./pages/Index";
 import DomainProjects from "./pages/DomainProjects";
 import ProjectDetail from "./pages/ProjectDetail";
+import { useParams } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -19,6 +23,59 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Project Detail Wrapper Component
+const ProjectDetailWrapper = () => {
+  const { id } = useParams<{ id: string }>();
+  return (
+    <SignupGate targetPath={`/projects/${id}`}>
+      <ProjectDetail />
+    </SignupGate>
+  );
+};
+
+// App Content Component with Lead Capture
+const AppContent = () => {
+  const { showPopup, handleClose, handleSubmit } = useLeadCapture();
+
+  return (
+    <>
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true
+        }}
+      >
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route 
+            path="/projects/domain/:domain" 
+            element={<DomainProjects />} 
+          />
+          <Route 
+            path="/projects/:id" 
+            element={<ProjectDetailWrapper />} 
+          />
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+      
+      {/* Lead Capture Popup */}
+      <LeadCapturePopup
+        isOpen={showPopup}
+        onClose={handleClose}
+        onSubmit={handleSubmit}
+      />
+    </>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -27,26 +84,7 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <Sonner />
-            <BrowserRouter
-              future={{
-                v7_startTransition: true,
-                v7_relativeSplatPath: true
-              }}
-            >
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/wishlist" element={<Wishlist />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/projects/domain/:domain" element={<DomainProjects />} />
-                <Route path="/projects/:id" element={<ProjectDetail />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
+            <AppContent />
           </TooltipProvider>
         </WishlistProvider>
       </CartProvider>

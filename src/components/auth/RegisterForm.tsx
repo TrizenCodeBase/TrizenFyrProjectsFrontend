@@ -8,9 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Mail, Lock, User, Phone, GraduationCap, Building } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 const registerSchema = z.object({
   name: z.string()
@@ -21,6 +21,13 @@ const registerSchema = z.object({
   email: z.string()
     .min(1, 'Email address is required')
     .email('Please enter a valid email address (e.g., user@example.com)'),
+  phone: z.string()
+    .min(1, 'Mobile number is required')
+    .regex(/^[6-9]\d{9}$/, 'Please enter a valid 10-digit mobile number'),
+  course: z.string()
+    .min(1, 'Please select your course'),
+  college: z.string()
+    .optional(),
   password: z.string()
     .min(1, 'Password is required')
     .min(6, 'Password must be at least 6 characters long')
@@ -35,6 +42,35 @@ const registerSchema = z.object({
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
+const courses = [
+  'B.Tech Computer Science',
+  'B.Tech Information Technology',
+  'B.Tech Electronics',
+  'B.Tech Mechanical',
+  'B.Tech Civil',
+  'B.Tech Electrical',
+  'B.Tech Chemical',
+  'M.Tech Computer Science',
+  'M.Tech Information Technology',
+  'M.Tech Electronics',
+  'M.Tech Mechanical',
+  'M.Tech Civil',
+  'M.Tech Electrical',
+  'M.Tech Chemical',
+  'MCA',
+  'BCA',
+  'B.Sc Computer Science',
+  'M.Sc Computer Science',
+  'B.E Computer Science',
+  'B.E Information Technology',
+  'B.E Electronics',
+  'B.E Mechanical',
+  'B.E Civil',
+  'B.E Electrical',
+  'B.E Chemical',
+  'Other'
+];
+
 interface RegisterFormProps {
   onSuccess?: () => void;
   redirectTo?: string;
@@ -42,6 +78,8 @@ interface RegisterFormProps {
 
 const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/dashboard' }) => {
   const { register: registerUser, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string>('');
@@ -68,13 +106,20 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
       await registerUser({
         name: registerData.name,
         email: registerData.email,
+        phone: registerData.phone,
+        course: registerData.course,
+        college: registerData.college || '',
         password: registerData.password,
         role: registerData.role,
       });
+      
+      // Get redirect path from location state or use default
+      const redirectPath = location.state?.from || redirectTo;
+      
       if (onSuccess) {
         onSuccess();
       } else {
-        window.location.href = redirectTo;
+        navigate(redirectPath, { replace: true });
       }
     } catch (err: unknown) {
       const error = err as Error;
@@ -133,6 +178,68 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, redirectTo = '/d
             </div>
             {errors.email && (
               <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phone">Mobile Number</Label>
+            <div className="relative">
+              <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="Enter your mobile number"
+                className="pl-10"
+                {...register('phone')}
+                disabled={isLoading}
+              />
+            </div>
+            {errors.phone && (
+              <p className="text-sm text-red-600 mt-1">{errors.phone.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="course">Studying Course</Label>
+            <div className="relative">
+              <GraduationCap className="absolute left-3 top-3 h-4 w-4 text-muted-foreground z-10" />
+              <Select
+                value={watch('course')}
+                onValueChange={(value) => setValue('course', value)}
+                disabled={isLoading}
+              >
+                <SelectTrigger className="pl-10">
+                  <SelectValue placeholder="Select your course" />
+                </SelectTrigger>
+                <SelectContent>
+                  {courses.map((course) => (
+                    <SelectItem key={course} value={course}>
+                      {course}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {errors.course && (
+              <p className="text-sm text-red-600 mt-1">{errors.course.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="college">College Name (Optional)</Label>
+            <div className="relative">
+              <Building className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="college"
+                type="text"
+                placeholder="Enter your college name"
+                className="pl-10"
+                {...register('college')}
+                disabled={isLoading}
+              />
+            </div>
+            {errors.college && (
+              <p className="text-sm text-red-600 mt-1">{errors.college.message}</p>
             )}
           </div>
 

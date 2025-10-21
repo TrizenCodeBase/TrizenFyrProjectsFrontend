@@ -73,29 +73,29 @@ const Cart: React.FC = () => {
         <Navigation />
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-6xl mx-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            {/* Header - Mobile responsive */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
               <div>
-                <h1 className="text-3xl font-bold text-foreground">Shopping Cart</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Shopping Cart</h1>
                 <p className="text-muted-foreground">
                   {totalItems} {totalItems === 1 ? 'item' : 'items'} in your cart
                 </p>
               </div>
-              <Button variant="outline" onClick={clearCart}>
+              <Button variant="outline" onClick={clearCart} className="w-full sm:w-auto">
                 <Trash2 className="h-4 w-4 mr-2" />
                 Clear Cart
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
               {/* Cart Items */}
-              <div className="lg:col-span-2 space-y-4">
+              <div className="lg:col-span-2 space-y-4 order-2 lg:order-1">
                 {items.map((item) => (
                   <Card key={item.project.id}>
                     <CardContent className="p-6">
                       <div className="flex flex-col sm:flex-row gap-4">
                         {/* Project Image */}
-                        <div className="w-full sm:w-32 h-32 bg-muted rounded-lg flex items-center justify-center">
+                        <div className="w-full sm:w-32 h-32 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
                           {item.project.image ? (
                             <img
                               src={item.project.image}
@@ -110,24 +110,24 @@ const Cart: React.FC = () => {
                           )}
                         </div>
 
-                        {/* Project Details */}
-                        <div className="flex-1">
-                          <div className="flex items-start justify-between mb-2">
-                            <div>
-                              <h3 className="font-semibold text-lg text-foreground mb-1">
+                        {/* Project Details - Mobile responsive */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-semibold text-lg text-foreground mb-1 line-clamp-2">
                                 {item.project.title}
                               </h3>
-                              <p className="text-sm text-muted-foreground mb-2">
+                              <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
                                 {item.project.description.substring(0, 100)}...
                               </p>
                               <div className="flex flex-wrap gap-2 mb-3">
-                                <Badge variant="secondary">{item.project.category}</Badge>
-                                <Badge variant="outline">{item.project.domain}</Badge>
-                                <Badge variant="outline">Code: {item.project.code}</Badge>
+                                <Badge variant="secondary" className="text-xs">{item.project.category}</Badge>
+                                <Badge variant="outline" className="text-xs">{item.project.domain}</Badge>
+                                <Badge variant="outline" className="text-xs">Code: {item.project.code}</Badge>
                               </div>
                             </div>
-                            <div className="text-right">
-                              <p className="text-2xl font-bold text-primary">
+                            <div className="text-right flex-shrink-0">
+                              <p className="text-xl sm:text-2xl font-bold text-primary">
                                 ₹{item.project.price.toLocaleString()}
                               </p>
                               <p className="text-sm text-muted-foreground">
@@ -136,43 +136,49 @@ const Cart: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Quantity Controls */}
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => updateQuantity(item.project.id, item.quantity - 1)}
-                                disabled={item.quantity <= 1}
-                              >
-                                <Minus className="h-4 w-4" />
-                              </Button>
-                              <span className="min-w-[2rem] text-center font-medium">
-                                {item.quantity}
-                              </span>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => updateQuantity(item.project.id, item.quantity + 1)}
-                              >
-                                <Plus className="h-4 w-4" />
-                              </Button>
+                          {/* Quantity Controls - Mobile responsive */}
+                          <div className="space-y-4">
+                            {/* Quantity Selector */}
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => updateQuantity(item.project.id, item.quantity - 1)}
+                                  disabled={item.quantity <= 1}
+                                >
+                                  <Minus className="h-4 w-4" />
+                                </Button>
+                                <span className="min-w-[2rem] text-center font-medium">
+                                  {item.quantity}
+                                </span>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => updateQuantity(item.project.id, item.quantity + 1)}
+                                >
+                                  <Plus className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            {/* Action Buttons - Mobile responsive grid */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleMoveToWishlist(item.project.id)}
+                                className="w-full"
                               >
                                 <Heart className="h-4 w-4 mr-2" />
-                                Move to Wishlist
+                                <span className="hidden sm:inline">Move to Wishlist</span>
+                                <span className="sm:hidden">Wishlist</span>
                               </Button>
                               <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => removeFromCart(item.project.id)}
-                                className="text-destructive hover:text-destructive"
+                                className="text-destructive hover:text-destructive w-full"
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
                                 Remove
@@ -186,11 +192,11 @@ const Cart: React.FC = () => {
                 ))}
               </div>
 
-              {/* Order Summary */}
-              <div className="lg:col-span-1">
+              {/* Order Summary - Mobile responsive */}
+              <div className="lg:col-span-1 order-1 lg:order-2">
                 <Card className="sticky top-4">
                   <CardHeader>
-                    <CardTitle>Order Summary</CardTitle>
+                    <CardTitle className="text-lg sm:text-xl">Order Summary</CardTitle>
                     <CardDescription>
                       Review your order before checkout
                     </CardDescription>

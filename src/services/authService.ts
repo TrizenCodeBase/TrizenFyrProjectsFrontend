@@ -65,6 +65,9 @@ export interface LoginCredentials {
 export interface RegisterData {
   name: string;
   email: string;
+  phone: string;
+  course: string;
+  college?: string;
   password: string;
   role?: 'admin' | 'faculty' | 'student';
 }
