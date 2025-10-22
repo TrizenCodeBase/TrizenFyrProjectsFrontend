@@ -27,30 +27,59 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        if (authService.isAuthenticated()) {
-          const storedUser = authService.getStoredUser();
-          if (storedUser) {
-            setUser(storedUser);
-            // Optionally refresh user data from server
-            try {
-              const freshUser = await authService.getCurrentUser();
-              setUser(freshUser);
-            } catch (error) {
-              // If refresh fails, use stored user data
-              console.warn('Failed to refresh user data, using stored data');
+        const token = authService.getToken();
+        const storedUser = authService.getStoredUser();
+        
+        if (token && storedUser) {
+          // Set user immediately from stored data for instant authentication
+          setUser(storedUser);
+          
+          // Then try to validate with server in background
+          try {
+            const freshUser = await authService.getCurrentUser();
+            setUser(freshUser);
+          } catch (error) {
+            // If server validation fails, check if token is expired
+            console.warn('Failed to refresh user data, checking token validity');
+            
+            // If it's a 401 error, the token is invalid/expired
+            if (error && typeof error === 'object' && 'response' in error) {
+              const axiosError = error as { response?: { status?: number } };
+              if (axiosError.response?.status === 401) {
+                console.log('Token expired, clearing auth data');
+                authService.logout();
+                setUser(null);
+              }
             }
           }
+        } else {
+          // No valid stored data, user is not authenticated
+          setUser(null);
         }
       } catch (error) {
         console.error('Auth initialization error:', error);
         // Clear invalid auth data
         authService.logout();
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
     };
 
+    // Listen for storage changes (logout from other tabs)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'token' && !e.newValue) {
+        // Token was removed from another tab, logout here too
+        setUser(null);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
     initializeAuth();
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const login = async (credentials: LoginCredentials): Promise<void> => {

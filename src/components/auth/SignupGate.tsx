@@ -8,19 +8,32 @@ interface SignupGateProps {
 }
 
 const SignupGate: React.FC<SignupGateProps> = ({ children, targetPath }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Redirect to register page with return path
+  // Redirect to login page with return path (users can choose to register from there)
   useEffect(() => {
-    if (!isAuthenticated) {
+    // Only redirect if we're sure the user is not authenticated and not loading
+    if (!isLoading && !isAuthenticated) {
       const redirectPath = targetPath || location.pathname;
-      navigate('/register', { 
+      navigate('/login', { 
         state: { from: redirectPath } 
       });
     }
-  }, [navigate, targetPath, location.pathname, isAuthenticated]);
+  }, [navigate, targetPath, location.pathname, isAuthenticated, isLoading]);
+
+  // Show loading while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100 p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
 
   // If user is authenticated, show the protected content
   if (isAuthenticated) {
@@ -32,7 +45,7 @@ const SignupGate: React.FC<SignupGateProps> = ({ children, targetPath }) => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100 p-4">
       <div className="text-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-        <p className="text-muted-foreground">Redirecting to signup...</p>
+        <p className="text-muted-foreground">Redirecting to login...</p>
       </div>
     </div>
   );
