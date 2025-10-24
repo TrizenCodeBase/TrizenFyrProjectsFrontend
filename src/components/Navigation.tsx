@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -8,7 +9,7 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Phone, Search, User, Menu, ChevronDown, ShoppingCart, Heart } from "lucide-react";
+import { Phone, Search, User, Menu, ChevronDown, ShoppingCart, Heart, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
@@ -17,9 +18,64 @@ import { Link } from "react-router-dom";
 
 const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [gallerySubmenuOpen, setGallerySubmenuOpen] = useState(false);
+  const [gallerySubmenuPosition, setGallerySubmenuPosition] = useState({ top: 0, left: 0 });
+  const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, user, logout } = useAuth();
   const { totalItems } = useCart();
   const { items: wishlistItems } = useWishlist();
+
+  // Calculate position for gallery submenu
+  useEffect(() => {
+    if (gallerySubmenuOpen && galleryRef.current) {
+      const rect = galleryRef.current.getBoundingClientRect();
+      setGallerySubmenuPosition({
+        top: rect.top,
+        left: rect.right + 8
+      });
+    }
+  }, [gallerySubmenuOpen]);
+
+  // Helper functions for hover management
+  const handleGalleryMouseEnter = () => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setGallerySubmenuOpen(true);
+  };
+
+  const handleGalleryMouseLeave = () => {
+    const timeout = setTimeout(() => {
+      setGallerySubmenuOpen(false);
+    }, 150); // Small delay to allow moving to submenu
+    setHoverTimeout(timeout);
+  };
+
+  const handleSubmenuMouseEnter = () => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setGallerySubmenuOpen(true);
+  };
+
+  const handleSubmenuMouseLeave = () => {
+    const timeout = setTimeout(() => {
+      setGallerySubmenuOpen(false);
+    }, 150);
+    setHoverTimeout(timeout);
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverTimeout) {
+        clearTimeout(hoverTimeout);
+      }
+    };
+  }, [hoverTimeout]);
 
   const MobileProjectSection = ({ title, items }: { title: string; items: { category: string; links: string[] }[] }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -258,6 +314,46 @@ const Navigation = () => {
               <NavigationMenu className="max-w-none">
                 <NavigationMenuList className="gap-2">
                 
+                {/* Menu Item */}
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger className="text-foreground hover:text-primary hover:bg-accent data-[active]:bg-accent data-[state=open]:bg-accent bg-transparent px-4 py-2 text-sm font-medium transition-all duration-200">
+                    Menu
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="relative w-64 bg-background/98 backdrop-blur-md border border-border/50 shadow-xl rounded-lg p-4 overflow-visible">
+                      <div className="space-y-3">
+                        <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">About us</a>
+                        <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">History</a>
+                        <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Project Process</a>
+                        <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Career</a>
+                        <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Blog</a>
+                        
+                        {/* Gallery with submenu */}
+                        <div 
+                          ref={galleryRef}
+                          className="relative"
+                          onMouseEnter={handleGalleryMouseEnter}
+                          onMouseLeave={handleGalleryMouseLeave}
+                        >
+                          <a 
+                            href="#" 
+                            className="flex items-center justify-between text-foreground hover:text-primary transition-colors font-medium"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setGallerySubmenuOpen(!gallerySubmenuOpen);
+                            }}
+                          >
+                            <span>Gallery</span>
+                            <ChevronRight className="h-4 w-4" />
+                          </a>
+                        </div>
+                        
+                        <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Contact Us</a>
+                      </div>
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                
                 {/* PG Projects Dropdown */}
                 <NavigationMenuItem>
                   <NavigationMenuTrigger className="text-foreground hover:text-primary hover:bg-accent data-[active]:bg-accent data-[state=open]:bg-accent bg-transparent px-4 py-2 text-sm font-medium transition-all duration-200">
@@ -481,6 +577,44 @@ const Navigation = () => {
           </div>
         </div>
       </div>
+      
+      {/* Gallery Submenu Portal */}
+      {gallerySubmenuOpen && createPortal(
+        <div 
+          className="fixed w-56 bg-white border-2 border-primary/20 shadow-2xl rounded-xl p-4 z-[9999] animate-in fade-in-0 zoom-in-95 duration-200"
+          style={{
+            top: gallerySubmenuPosition.top,
+            left: gallerySubmenuPosition.left
+          }}
+          onMouseEnter={handleSubmenuMouseEnter}
+          onMouseLeave={handleSubmenuMouseLeave}
+        >
+          <div className="space-y-3">
+            <div className="border-b border-gray-100 pb-2 mb-3">
+              <h4 className="text-sm font-semibold text-primary">Gallery</h4>
+            </div>
+            <a 
+              href="#" 
+              className="block text-sm text-gray-700 hover:text-primary hover:bg-primary/5 transition-all duration-200 font-medium py-2 px-3 rounded-lg hover:shadow-sm"
+            >
+              MOU
+            </a>
+            <a 
+              href="#" 
+              className="block text-sm text-gray-700 hover:text-primary hover:bg-primary/5 transition-all duration-200 font-medium py-2 px-3 rounded-lg hover:shadow-sm"
+            >
+              Our Team
+            </a>
+            <a 
+              href="#" 
+              className="block text-sm text-gray-700 hover:text-primary hover:bg-primary/5 transition-all duration-200 font-medium py-2 px-3 rounded-lg hover:shadow-sm"
+            >
+              CSR Activity
+            </a>
+          </div>
+        </div>,
+        document.body
+      )}
     </nav>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, Phone, Globe, Send } from 'lucide-react';
+import { X, User, Mail, Phone, Building, Send, Globe, GraduationCap, Code } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -16,6 +16,9 @@ interface LeadData {
   email: string;
   phone: string;
   college: string;
+  otherCollege?: string;
+  qualification: string;
+  domain: string;
 }
 
 const colleges = [
@@ -27,6 +30,20 @@ const colleges = [
   'Netaji Subhas Institute of Technology', 'Other'
 ];
 
+const qualifications = [
+  'B.Tech/B.E.', 'M.Tech/M.E.', 'B.Sc.', 'M.Sc.', 'BBA', 'MBA', 
+  'BCA', 'MCA', 'B.Com', 'M.Com', 'Diploma', 'Ph.D.', 'Other'
+];
+
+const domains = [
+  'Computer Science', 'Electronics & Communication', 'Mechanical', 'Civil', 
+  'Electrical', 'Information Technology', 'Aerospace', 'Chemical', 
+  'Biotechnology', 'Data Science', 'Artificial Intelligence', 'Machine Learning',
+  'Cybersecurity', 'Cloud Computing', 'Mobile App Development', 'Web Development',
+  'IoT', 'Blockchain', 'Robotics', 'Other'
+];
+
+
 export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
   isOpen,
   onClose,
@@ -36,7 +53,10 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
     name: '',
     email: '',
     phone: '',
-    college: ''
+    college: '',
+    otherCollege: '',
+    qualification: '',
+    domain: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<LeadData>>({});
@@ -72,6 +92,16 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
 
     if (!formData.college) {
       newErrors.college = 'Please select your college';
+    } else if (formData.college === 'Other' && !formData.otherCollege?.trim()) {
+      newErrors.otherCollege = 'Please enter your college name';
+    }
+
+    if (!formData.qualification) {
+      newErrors.qualification = 'Please select your qualification';
+    }
+
+    if (!formData.domain) {
+      newErrors.domain = 'Please select your domain';
     }
 
     setErrors(newErrors);
@@ -94,7 +124,10 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
         name: '',
         email: '',
         phone: '',
-        college: ''
+        college: '',
+        otherCollege: '',
+        qualification: '',
+        domain: ''
       });
       onClose();
     } catch (error) {
@@ -123,84 +156,85 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
       />
       
       {/* Popup */}
-      <div className="relative w-full max-w-4xl mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex flex-col md:flex-row min-h-[500px]">
+      <div className="relative w-full max-w-5xl mx-4 bg-white rounded-xl shadow-2xl overflow-hidden">
+        <div className="flex flex-col md:flex-row min-h-[450px]">
           {/* Left Side - Promotional */}
-          <div className="w-full md:w-1/2 bg-gradient-to-br from-indigo-900 via-indigo-800 to-indigo-700 relative overflow-hidden">
+          <div className="w-full md:w-2/5 bg-gradient-to-br from-indigo-900 via-indigo-800 to-indigo-700 relative overflow-hidden">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10">
               <div className="absolute top-10 right-10 w-32 h-32 bg-indigo-400 rounded-full blur-3xl" />
               <div className="absolute bottom-20 left-10 w-24 h-24 bg-indigo-300 rounded-full blur-2xl" />
             </div>
             
-            <div className="relative z-10 p-6 md:p-8 flex flex-col justify-between text-white">
+            <div className="relative z-10 p-4 md:p-6 flex flex-col justify-between text-white">
               <div>
-                <div className="flex items-center mb-4 md:mb-6">
+                <div className="flex items-center mb-3">
                   <img 
                     src="/lovable-uploads/5388c539-cddb-44b2-8ad4-a1b8cfd37341.png" 
                     alt="Trizen Logo" 
-                    className="w-10 h-10 md:w-12 md:h-12 mr-3 md:mr-4"
+                    className="w-8 h-8 md:w-10 md:h-10 mr-2 md:mr-3"
                   />
                   <div>
-                    <h3 className="text-lg md:text-xl font-bold">TRIZEN</h3>
-                    <p className="text-xs md:text-sm text-indigo-200">ENGINEERING THE FUTURE</p>
+                    <h3 className="text-base md:text-lg font-bold">TRIZEN</h3>
+                    <p className="text-xs text-indigo-200">ENGINEERING THE FUTURE</p>
                   </div>
                 </div>
                 
-                <div className="mb-6 md:mb-8">
-                  <h1 className="text-2xl md:text-4xl font-bold mb-2">
+                <div className="mb-4">
+                  <h1 className="text-xl md:text-2xl font-bold mb-2">
                     Build <span className="text-indigo-300">INNOVATIVE</span> Solutions
                   </h1>
-                  <p className="text-base md:text-lg text-indigo-100 mb-4 md:mb-6">
+                  <p className="text-sm md:text-base text-indigo-100 mb-3">
                     With Trizen Engineering Projects
                   </p>
                 </div>
               </div>
               
-              <div className="space-y-3 md:space-y-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-indigo-300 rounded-full" />
-                  <span className="text-xs md:text-sm">Cutting-Edge Technology Projects</span>
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <div className="w-1.5 h-1.5 bg-indigo-300 rounded-full" />
+                  <span className="text-xs">Cutting-Edge Technology Projects</span>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-indigo-300 rounded-full" />
-                  <span className="text-xs md:text-sm">Expert Engineering Mentorship</span>
+                <div className="flex items-center space-x-2">
+                  <div className="w-1.5 h-1.5 bg-indigo-300 rounded-full" />
+                  <span className="text-xs">Expert Engineering Mentorship</span>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <div className="w-2 h-2 bg-indigo-300 rounded-full" />
-                  <span className="text-xs md:text-sm">Real-World Industry Experience</span>
+                <div className="flex items-center space-x-2">
+                  <div className="w-1.5 h-1.5 bg-indigo-300 rounded-full" />
+                  <span className="text-xs">Real-World Industry Experience</span>
                 </div>
               </div>
               
-              <div className="text-xs text-indigo-200 mt-4 md:mt-6">
+              <div className="text-xs text-indigo-200 mt-3">
                 *Terms & Conditions Apply
               </div>
             </div>
           </div>
           
           {/* Right Side - Form */}
-          <div className="w-full md:w-1/2 p-6 md:p-8">
+          <div className="w-full md:w-3/5 p-4 md:p-6">
             {/* Close Button */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 w-8 h-8 bg-indigo-100 hover:bg-indigo-200 rounded-full flex items-center justify-center transition-colors"
+              className="absolute top-3 right-3 w-6 h-6 bg-indigo-100 hover:bg-indigo-200 rounded-full flex items-center justify-center transition-colors"
             >
-              <X className="w-4 h-4 text-indigo-600" />
+              <X className="w-3 h-3 text-indigo-600" />
             </button>
             
-            <div className="max-w-sm mx-auto">
-              <div className="text-center mb-6 md:mb-8">
-                <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">
+            <div className="max-w-lg mx-auto">
+              <div className="text-center mb-4">
+                <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-1">
                   Start Your Engineering Journey
                 </h2>
-                <p className="text-sm md:text-base text-gray-600">
+                <p className="text-xs md:text-sm text-gray-600">
                   Join our community of innovative engineers and build the future
                 </p>
               </div>
               
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Name Field */}
-                <div className="space-y-2">
+              <form onSubmit={handleSubmit} className="space-y-3">
+                {/* First Row - Name and Email */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1">
                   <Label htmlFor="name" className="text-sm font-medium text-gray-700">
                     Your Name
                   </Label>
@@ -216,12 +250,11 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                     />
                   </div>
                   {errors.name && (
-                    <p className="text-sm text-red-500">{errors.name}</p>
+                      <p className="text-xs text-red-500">{errors.name}</p>
                   )}
                 </div>
                 
-                {/* Email Field */}
-                <div className="space-y-2">
+                  <div className="space-y-1">
                   <Label htmlFor="email" className="text-sm font-medium text-gray-700">
                     Your E-Mail ID
                   </Label>
@@ -237,12 +270,14 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                     />
                   </div>
                   {errors.email && (
-                    <p className="text-sm text-red-500">{errors.email}</p>
+                      <p className="text-xs text-red-500">{errors.email}</p>
                   )}
+                  </div>
                 </div>
                 
-                {/* Phone Field */}
-                <div className="space-y-2">
+                {/* Second Row - Phone and College */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1">
                   <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
                     Your Mobile Number
                   </Label>
@@ -258,12 +293,11 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                     />
                   </div>
                   {errors.phone && (
-                    <p className="text-sm text-red-500">{errors.phone}</p>
+                      <p className="text-xs text-red-500">{errors.phone}</p>
                   )}
                 </div>
                 
-                {/* College Field */}
-                <div className="space-y-2">
+                  <div className="space-y-1">
                   <Label htmlFor="college" className="text-sm font-medium text-gray-700">
                     Your College Name
                   </Label>
@@ -276,9 +310,13 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                       <SelectTrigger className={`pl-10 ${errors.college ? 'border-red-500' : ''}`}>
                         <SelectValue placeholder="Select Your College" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="max-h-60">
                         {colleges.map((college) => (
-                          <SelectItem key={college} value={college}>
+                          <SelectItem 
+                            key={college} 
+                            value={college}
+                            className={college === 'Other' ? 'font-semibold text-indigo-600 border-t border-gray-200 mt-1 pt-2' : ''}
+                          >
                             {college}
                           </SelectItem>
                         ))}
@@ -286,24 +324,109 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                     </Select>
                   </div>
                   {errors.college && (
-                    <p className="text-sm text-red-500">{errors.college}</p>
-                  )}
+                      <p className="text-xs text-red-500">{errors.college}</p>
+                    )}
+                    
+                    {/* Other College Input - Only show when "Other" is selected */}
+                    {formData.college === 'Other' && (
+                      <div className="mt-1">
+                        <div className="relative">
+                          <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Input
+                            type="text"
+                            placeholder="Enter your college name..."
+                            value={formData.otherCollege || ''}
+                            onChange={(e) => handleInputChange('otherCollege', e.target.value)}
+                            className={`pl-10 ${errors.otherCollege ? 'border-red-500' : ''}`}
+                          />
+                        </div>
+                        {errors.otherCollege && (
+                          <p className="text-xs text-red-500 mt-1">{errors.otherCollege}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Third Row - Qualification and Domain */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="qualification" className="text-sm font-medium text-gray-700">
+                      Select Qualification
+                    </Label>
+                    <div className="relative">
+                      <GraduationCap className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
+                      <Select
+                        value={formData.qualification}
+                        onValueChange={(value) => handleInputChange('qualification', value)}
+                      >
+                        <SelectTrigger className={`pl-10 ${errors.qualification ? 'border-red-500' : ''}`}>
+                          <SelectValue placeholder="Select Qualification" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60">
+                          {qualifications.map((qualification) => (
+                            <SelectItem 
+                              key={qualification} 
+                              value={qualification}
+                              className={qualification === 'Other' ? 'font-semibold text-indigo-600 border-t border-gray-200 mt-1 pt-2' : ''}
+                            >
+                              {qualification}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {errors.qualification && (
+                      <p className="text-xs text-red-500">{errors.qualification}</p>
+                    )}
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <Label htmlFor="domain" className="text-sm font-medium text-gray-700">
+                      Select Domain
+                    </Label>
+                    <div className="relative">
+                      <Code className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
+                      <Select
+                        value={formData.domain}
+                        onValueChange={(value) => handleInputChange('domain', value)}
+                      >
+                        <SelectTrigger className={`pl-10 ${errors.domain ? 'border-red-500' : ''}`}>
+                          <SelectValue placeholder="Select Domain" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60">
+                          {domains.map((domain) => (
+                            <SelectItem 
+                              key={domain} 
+                              value={domain}
+                              className={domain === 'Other' ? 'font-semibold text-indigo-600 border-t border-gray-200 mt-1 pt-2' : ''}
+                            >
+                              {domain}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {errors.domain && (
+                      <p className="text-xs text-red-500">{errors.domain}</p>
+                    )}
+                  </div>
                 </div>
                 
                 {/* Submit Button */}
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors disabled:opacity-50"
+                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:opacity-50 text-sm"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center space-x-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       <span>Submitting...</span>
                     </div>
                   ) : (
                     <div className="flex items-center space-x-2">
-                      <Send className="w-4 h-4" />
+                      <Send className="w-3 h-3" />
                       <span>JOIN TRIZEN COMMUNITY</span>
                     </div>
                   )}
