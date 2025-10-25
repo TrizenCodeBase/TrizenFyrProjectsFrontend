@@ -21,6 +21,7 @@ const Navigation = () => {
   const [gallerySubmenuOpen, setGallerySubmenuOpen] = useState(false);
   const [gallerySubmenuPosition, setGallerySubmenuPosition] = useState({ top: 0, left: 0 });
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [activePGProject, setActivePGProject] = useState<string | null>('Embedded');
   const galleryRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, user, logout } = useAuth();
   const { totalItems } = useCart();
@@ -68,6 +69,22 @@ const Navigation = () => {
     setHoverTimeout(timeout);
   };
 
+  // PG Projects hover handlers
+  const handlePGProjectMouseEnter = (projectType: string) => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setActivePGProject(projectType);
+  };
+
+  const handlePGProjectMouseLeave = () => {
+    const timeout = setTimeout(() => {
+      setActivePGProject(null);
+    }, 150);
+    setHoverTimeout(timeout);
+  };
+
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
@@ -76,6 +93,319 @@ const Navigation = () => {
       }
     };
   }, [hoverTimeout]);
+
+  // Function to render PG Project content based on active type
+  const renderPGProjectContent = () => {
+    if (!activePGProject) {
+      return (
+        <div className="p-6 text-center text-muted-foreground">
+          <p>Hover over a project category to see details</p>
+        </div>
+      );
+    }
+
+    switch (activePGProject) {
+      case 'Embedded':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Embedded Applications</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Deep Learning</a>
+                  <a href="#" className="block hover:text-primary transition-colors">OpenCV</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Industrial Automation</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Machine Learning</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Artificial Intelligence</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Mechatronics</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Renewable</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Electrical</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Robotics</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Biomedical</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Image Processing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">WSN</a>
+                  <a href="#" className="block hover:text-primary transition-colors">IoT</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Controllers</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Raspberry Pi</a>
+                  <a href="#" className="block hover:text-primary transition-colors">ARM7</a>
+                  <a href="#" className="block hover:text-primary transition-colors">PIC16F77A</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Arduino</a>
+                  <a href="#" className="block hover:text-primary transition-colors">8051</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Jetson Nano</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Others</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Embedded with Matlab</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Android</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Matlab':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Artificial Intelligence</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Deep Learning</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Artificial Neural Network</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Image Processing</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Image Segmentation</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Image Enhancement</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Image Denoising</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Steganography</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Fusion and Saliency</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Image Retrieval</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Communications</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Modulation Techniques</a>
+                  <a href="#" className="block hover:text-primary transition-colors">5G Networks</a>
+                  <a href="#" className="block hover:text-primary transition-colors">MIMO Transmissions</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Device-to-Device Communications</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Wireless Sensor Networks</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Protocols</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Routing Concepts</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Signal Processing</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Denoising</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Smoothing</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Antenna</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Patch Antenna</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'VLSI':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Front End Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">DSP Core</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Communications and Crypto Core</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Design for Testability</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Arithmetic Core</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Nano Technology</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Back End Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Nano Technology</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Core Memories</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Transistor Logic</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Low Power VLSI</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Tools</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Cadence EDA</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Xilinx Vivado</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Xilinx ISE</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Tanner EDA</a>
+                  <a href="#" className="block hover:text-primary transition-colors">FPGA</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Others</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Matlab Interfacing</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Electrical':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Power Systems</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Solar Power Generation</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Wind Power Generation</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Power Quality</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Hybrid Systems</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Microgrids</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Distribution Systems</a>
+                  <a href="#" className="block hover:text-primary transition-colors">HVDC</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Power Electronics</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">DC–AC Converters</a>
+                  <a href="#" className="block hover:text-primary transition-colors">AC–DC Converters</a>
+                  <a href="#" className="block hover:text-primary transition-colors">AC–AC Converters</a>
+                  <a href="#" className="block hover:text-primary transition-colors">DC–DC Converters</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Multilevel Converters</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Electrical Drives</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">AC Drives</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Electric Vehicles</a>
+                  <a href="#" className="block hover:text-primary transition-colors">DC Drives</a>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Control Systems</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Control Systems</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Python':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Python Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Deep Learning</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Data Mining</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Cloud Computing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Data Science</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Artificial Intelligence</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Android':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Android Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Mobile Computing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Cloud Computing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Data Mining</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Secure Computing</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Java':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Java Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Cloud Computing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Data Mining</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Cyber Security</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Blockchain</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Big Data</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Secure Computing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Software Engineering</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Networking</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Intrusion Detection System</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Mobile Computing</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Parallel & Distributed System</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'NS2':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">NS2 Domains</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">MANET</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Networking</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Wireless Communication</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Mobile Computing</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'Gaming Projects':
+        return (
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">Gaming Projects</h4>
+                <div className="space-y-2 text-sm">
+                  <a href="#" className="block hover:text-primary transition-colors">Game Development</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Unity Projects</a>
+                  <a href="#" className="block hover:text-primary transition-colors">VR/AR Games</a>
+                  <a href="#" className="block hover:text-primary transition-colors">Mobile Games</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div className="p-6 text-center text-muted-foreground">
+            <p>Select a project category to see details</p>
+          </div>
+        );
+    }
+  };
 
   const MobileProjectSection = ({ title, items }: { title: string; items: { category: string; links: string[] }[] }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -215,12 +545,40 @@ const Navigation = () => {
                       title="PG Projects"
                       items={[
                         {
-                          category: "Embedded Domains",
-                          links: ["Embedded applications", "Deep Learning", "OpenCV", "Industrial Automation", "Machine Learning", "Artificial Intelligence"]
+                          category: "Embedded",
+                          links: ["Embedded Applications", "Deep Learning", "OpenCV", "Industrial Automation", "Machine Learning", "Artificial Intelligence", "Mechatronics", "Renewable", "Electrical", "Robotics", "Biomedical", "Image Processing", "WSN", "IoT", "Raspberry Pi", "ARM7", "PIC16F77A", "Arduino", "8051", "Jetson Nano"]
                         },
                         {
-                          category: "Controllers",
-                          links: ["Raspberry pi", "ARM7", "PIC16F77A", "Arduino", "8051", "Jetson Nano"]
+                          category: "Matlab",
+                          links: ["Deep Learning", "Artificial Neural Network", "Image Segmentation", "Image Enhancement", "Image Denoising", "Steganography", "Fusion and Saliency", "Image Retrieval", "Modulation Techniques", "5G Networks", "MIMO Transmissions", "Device-to-Device Communications"]
+                        },
+                        {
+                          category: "VLSI",
+                          links: ["DSP Core", "Communications and Crypto Core", "Design for Testability", "Arithmetic Core", "Nano Technology", "Core Memories", "Transistor Logic", "Low Power VLSI", "Cadence EDA", "Xilinx Vivado", "Xilinx ISE", "Tanner EDA", "FPGA"]
+                        },
+                        {
+                          category: "Electrical",
+                          links: ["Solar Power Generation", "Wind Power Generation", "Power Quality", "Hybrid Systems", "Microgrids", "Distribution Systems", "HVDC", "DC–AC Converters", "AC–DC Converters", "AC–AC Converters", "DC–DC Converters", "Multilevel Converters", "AC Drives", "Electric Vehicles", "DC Drives"]
+                        },
+                        {
+                          category: "Python",
+                          links: ["Deep Learning", "Data Mining", "Cloud Computing", "Data Science", "Artificial Intelligence"]
+                        },
+                        {
+                          category: "Android",
+                          links: ["Mobile Computing", "Cloud Computing", "Data Mining", "Secure Computing"]
+                        },
+                        {
+                          category: "Java",
+                          links: ["Cloud Computing", "Data Mining", "Cyber Security", "Blockchain", "Big Data", "Secure Computing", "Software Engineering", "Networking", "Intrusion Detection System", "Mobile Computing", "Parallel & Distributed System"]
+                        },
+                        {
+                          category: "NS2",
+                          links: ["MANET", "Networking", "Wireless Communication", "Mobile Computing"]
+                        },
+                        {
+                          category: "Gaming Projects",
+                          links: ["Game Development", "Unity Projects", "VR/AR Games", "Mobile Games"]
                         }
                       ]}
                     />
@@ -360,87 +718,124 @@ const Navigation = () => {
                     PG Projects
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <div className="flex w-[min(1200px,95vw)] bg-background/98 backdrop-blur-md border border-border/50 shadow-xl rounded-lg">
-                      {/* Left Sidebar */}
-                      <div className="w-64 bg-primary/5 p-6 border-r border-border">
-                        <h3 className="font-bold text-primary mb-4 text-lg">Post Graduate Projects</h3>
-                        <div className="space-y-3">
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Embedded</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Matlab</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">VLSI</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Electrical</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Python</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Android</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Java</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">NS2</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Gaming Projects</a>
+                    <div className="w-[min(1400px,95vw)] bg-background/98 backdrop-blur-md border border-border/50 shadow-xl rounded-lg">
+                      {/* Level 2 Horizontal Navigation */}
+                      <div className="bg-primary/10 px-6 py-4 border-b border-border/20">
+                        <div className="flex flex-wrap gap-6">
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Embedded' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Embedded')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Embedded
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Matlab' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Matlab')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Matlab
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'VLSI' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('VLSI')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            VLSI
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Electrical' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Electrical')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Electrical
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Python' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Python')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Python
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Android' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Android')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Android
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Java' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Java')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Java
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'NS2' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('NS2')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            NS2
+                          </a>
+                          <a 
+                            href="#" 
+                            className={`px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                              activePGProject === 'Gaming Projects' 
+                                ? 'text-primary bg-primary/20' 
+                                : 'text-foreground hover:text-primary hover:bg-primary/10'
+                            }`}
+                            onMouseEnter={() => handlePGProjectMouseEnter('Gaming Projects')}
+                            onMouseLeave={handlePGProjectMouseLeave}
+                          >
+                            Gaming Projects
+                          </a>
                         </div>
                       </div>
                       
-                      {/* Right Content Grid */}
-                      <div className="flex-1 p-6">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-                          {/* Embedded Domains */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">EMBEDDED DOMAINS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Embedded applications</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Deep Learning</a>
-                              <a href="#" className="block hover:text-primary transition-colors">OpenCV</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Industrial Automation</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Machine Learning</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Artificial Intelligence</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Mechatronics</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Renewable</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Electrical</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Robotics</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Biomedical</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Image Processing</a>
-                              <a href="#" className="block hover:text-primary transition-colors">WSN</a>
-                              <a href="#" className="block hover:text-primary transition-colors">IOT</a>
-                            </div>
-                          </div>
-
-                          {/* Controllers */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">CONTROLLERS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Raspberry pi</a>
-                              <a href="#" className="block hover:text-primary transition-colors">ARM7</a>
-                              <a href="#" className="block hover:text-primary transition-colors">PIC16F77A</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Arduino</a>
-                              <a href="#" className="block hover:text-primary transition-colors">8051</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Jetson Nano</a>
-                            </div>
-                          </div>
-
-                          {/* Others */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">OTHERS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Embedded with Matlab</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Android</a>
-                            </div>
-                          </div>
-
-                          {/* Specializations */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">SPECIALIZATIONS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Cloud Computing</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Data Mining</a>
-                              <a href="#" className="block hover:text-primary transition-colors">CyberSecurity</a>
-                              <a href="#" className="block hover:text-primary transition-colors">BlockChain</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Big Data</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Secure Computing</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Software Engineering</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Networking</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Intrusion Detection System</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Mobile Computing</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Parallel and Distributed System</a>
-                            </div>
-                          </div>
-                        </div>
+                      {/* Dynamic Level 3 Content */}
+                      <div onMouseEnter={() => setActivePGProject(activePGProject)} onMouseLeave={handlePGProjectMouseLeave}>
+                        {renderPGProjectContent()}
                       </div>
                     </div>
                   </NavigationMenuContent>
