@@ -140,6 +140,137 @@ const Navigation = () => {
     document.body.removeChild(link);
   };
 
+  // UG Projects data structure
+  const ugProjectsData = {
+    "IEEE Major Projects": {
+      "Embedded": {
+        "Domains": ["Robotics", "IOT", "Deep Learning", "Industrial Automation", "Biomedical", "Renewable", "Mechatronics", "Embedded with Matlab", "Artificial Intelligence", "OpenCV", "Machine Learning", "WSN", "Image Processing"],
+        "Controllers": ["ARM7", "Raspberry pi", "NodeMCU", "Arduino", "PIC16F77A"],
+        "Others": ["Android", "Embedded with Matlab"]
+      },
+      "Matlab": {
+        "Artificial Intelligence": ["Artificial Neural Network", "Deep Learning"]
+      },
+      "Image Processing": ["Fusion and Saliency", "Image Segmentation", "Image Compression", "Image Detection", "Image Retrieval", "Security Applications", "Image Enhancement", "Image Denoising"],
+      "Communications": ["Modulation Techniques", "5G networks", "MIMO Transmissions", "Multilevel Converters"],
+      "Electrical Drives": ["AC Drives", "Electrical Vehicles", "DC Drives"],
+      "Control Systems": [],
+      "Hardware": [],
+      "Python": {
+        "Domains": ["Artificial Intelligence", "Networking", "Data Science", "Cloud Computing", "BlockChain", "Deep Learning"]
+      },
+      "Android": {
+        "Domains": ["Artificial Intelligence", "Data Science"]
+      },
+      "Java": {
+        "Domains": ["Cloud Computing", "Data Mining", "Big Data", "Artificial Intelligence", "Data Science"]
+      }
+    },
+    "Application Major Projects": {
+      "Embedded": {
+        "Domains": ["OpenCV", "Biomedical", "Arduino+Python", "Android", "WSN", "Artificial Intelligence", "Deep Learning", "Machine Learning", "IOT", "Robotics", "Embedded applications", "Industrial Automation", "Image Processing", "Mechatronics", "Renewable", "Electrical"],
+        "Controllers": ["Raspberry pi", "ARM7", "PIC16F77A", "NodeMCU", "8051", "Arduino"],
+        "Others": ["Embedded with Matlab", "Android"]
+      },
+      "Matlab": {
+        "Artificial Intelligence": ["Artificial Neural Network", "Deep Learning"]
+      },
+      "Image Processing": ["Graphical User Interface(GUI)"],
+      "Interfacing": ["Android", "VLSI", "PHP", "Embedded"],
+      "VLSI": {
+        "Front End Domains": ["Arithmetic Core", "Communications", "DSP Core", "FPGA"],
+        "Back End Domains": ["Core Memories", "Low Power VLSI", "Transistor Logic", "Nano Technology"],
+        "Tools": ["Xilinx ISE", "FPGA", "Cadence EDA", "Xilinx Vivado"],
+        "Others": ["Matlab Interfacing"]
+      },
+      "Electrical": {
+        "Power Systems": ["Solar Power Generation"]
+      },
+      "Simulation": [],
+      "Hardware": [],
+      "Python": {
+        "Domains": ["Web Applications", "Deep Learning", "Artificial Intelligence"]
+      },
+      "Android": {
+        "Domains": ["Artificial Intelligence", "Data Science", "Android Application", "Kotlin XML"]
+      },
+      "Java": {
+        "Domains": ["Web Applications"]
+      },
+      "PHP": {
+        "Domains": ["Web Applications"]
+      },
+      "Gaming Projects": {
+        "Domains": ["C++", "Python"]
+      },
+      "Full Stack Projects": {
+        "Domains": ["Spring Boot + HTML", "Node.js + React", "Python + Angular", "Python + React", "Node.js + HTML", "Spring Boot + React", "Spring Boot + Angular", "ASP.NET + HTML", "Node.js + Angular"]
+      }
+    },
+    "Minor Projects": {
+      "Embedded": [],
+      "Matlab": [],
+      "VLSI": [],
+      "Electrical": [],
+      "Hardware": [],
+      "Simulation": [],
+      "Python": [],
+      "Android": [],
+      "Java": [],
+      "PHP": []
+    }
+  };
+
+  // Function to render UG Project content based on active types
+  const renderUGProjectContent = () => {
+    if (!activeUGProject) {
+      return (
+        <div className="p-6 text-center text-muted-foreground">
+          <p>Select a project category to see details</p>
+        </div>
+      );
+    }
+
+    const projectData = ugProjectsData[activeUGProject as keyof typeof ugProjectsData];
+    if (!projectData) return null;
+
+    if (!activeUGSubProject) {
+      return (
+        <div className="p-6 text-center text-muted-foreground">
+          <p>Hover over a sub-category to see details</p>
+        </div>
+      );
+    }
+
+    const subProjectData = projectData[activeUGSubProject as keyof typeof projectData];
+    if (!subProjectData || typeof subProjectData !== 'object') return null;
+
+    return (
+      <div className="p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {Object.entries(subProjectData).map(([category, items]) => (
+            <div key={category}>
+              <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">
+                {category}
+              </h4>
+              <div className="space-y-2 text-sm">
+                {Array.isArray(items) && items.length > 0 ? (
+                  items.map((item, index) => (
+                    <a key={index} href="#" className="block hover:text-primary transition-colors">
+                      {item}
+                    </a>
+                  ))
+                ) : (
+                  <p className="text-muted-foreground text-xs">No items available</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
@@ -941,71 +1072,60 @@ const Navigation = () => {
                     UG Projects
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <div className="flex w-[min(1200px,95vw)] bg-background/98 backdrop-blur-md border border-border/50 shadow-xl rounded-lg">
-                      {/* Left Sidebar */}
-                      <div className="w-64 bg-primary/5 p-6 border-r border-border">
-                        <h3 className="font-bold text-primary mb-4 text-lg">Undergraduate Projects</h3>
-                        <div className="space-y-3">
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">IEEE Major Projects</a>
-                          <a href="#" className="block text-foreground hover:text-primary transition-colors font-medium">Application Major Projects</a>
+                    <div className="w-[min(1400px,95vw)] bg-background/98 backdrop-blur-md border border-border/50 shadow-xl rounded-lg">
+                      <div className="flex">
+                        {/* Level 2 - Left Sidebar */}
+                        <div className="w-64 bg-primary/10 p-6 border-r border-border/20 overflow-y-auto max-h-[500px]">
+                          <h3 className="font-bold text-primary mb-4 text-lg">Undergraduate Projects</h3>
+                          <div className="space-y-3">
+                            {Object.keys(ugProjectsData).map((projectType) => (
+                              <a 
+                                key={projectType}
+                                href="#" 
+                                className={`block px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                                  activeUGProject === projectType 
+                                    ? 'text-primary bg-primary/20' 
+                                    : 'text-foreground hover:text-primary hover:bg-primary/10'
+                                }`}
+                                onMouseEnter={() => handleUGProjectMouseEnter(projectType)}
+                                onMouseLeave={handleUGProjectMouseLeave}
+                              >
+                                {projectType}
+                              </a>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                      
-                      {/* Right Content Grid */}
-                      <div className="flex-1 p-6">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-                          {/* Embedded Domains */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">EMBEDDED DOMAINS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Robotics</a>
-                              <a href="#" className="block hover:text-primary transition-colors">IOT</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Deep Learning</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Industrial Automation</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Biomedical</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Renewable</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Mechatronics</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Embedded with Matlab</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Artificial Intelligence</a>
-                              <a href="#" className="block hover:text-primary transition-colors">OpenCV</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Machine Learning</a>
-                              <a href="#" className="block hover:text-primary transition-colors">WSN</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Image Processing</a>
-                            </div>
-                          </div>
 
-                          {/* Controllers */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">CONTROLLERS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">ARM7</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Raspberry pi</a>
-                              <a href="#" className="block hover:text-primary transition-colors">NodeMCU</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Arduino</a>
-                              <a href="#" className="block hover:text-primary transition-colors">PIC16F77A</a>
+                        {/* Level 3 - Middle Column */}
+                        {activeUGProject && (
+                          <div className="w-64 bg-primary/5 p-6 border-r border-border/20 overflow-y-auto max-h-[500px]">
+                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide">Categories</h4>
+                            <div className="space-y-2">
+                              {Object.keys(ugProjectsData[activeUGProject as keyof typeof ugProjectsData]).map((subProjectType) => (
+                                <a 
+                                  key={subProjectType}
+                                  href="#" 
+                                  className={`block px-3 py-2 rounded-md font-medium transition-all duration-200 ${
+                                    activeUGSubProject === subProjectType 
+                                      ? 'text-primary bg-primary/20' 
+                                      : 'text-foreground hover:text-primary hover:bg-primary/10'
+                                  }`}
+                                  onMouseEnter={() => handleUGSubProjectMouseEnter(subProjectType)}
+                                  onMouseLeave={handleUGProjectMouseLeave}
+                                >
+                                  {subProjectType}
+                                </a>
+                              ))}
                             </div>
                           </div>
+                        )}
 
-                          {/* Others */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">OTHERS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Android</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Embedded with Matlab</a>
-                            </div>
-                          </div>
-
-                          {/* Specializations */}
-                          <div>
-                            <h4 className="font-semibold text-primary mb-4 text-sm uppercase tracking-wide border-b border-primary/20 pb-2">SPECIALIZATIONS</h4>
-                            <div className="space-y-2 text-sm">
-                              <a href="#" className="block hover:text-primary transition-colors">Cloud Computing</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Data Mining</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Big Data</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Artificial Intelligence</a>
-                              <a href="#" className="block hover:text-primary transition-colors">Data Science</a>
-                            </div>
-                          </div>
+                        {/* Level 4 - Right Content Area */}
+                        <div className="flex-1 min-h-[400px] max-h-[500px] overflow-y-auto" onMouseEnter={() => {
+                          setActiveUGProject(activeUGProject);
+                          setActiveUGSubProject(activeUGSubProject);
+                        }} onMouseLeave={handleUGProjectMouseLeave}>
+                          {renderUGProjectContent()}
                         </div>
                       </div>
                     </div>
