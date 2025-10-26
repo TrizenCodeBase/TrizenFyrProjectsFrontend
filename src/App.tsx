@@ -9,6 +9,7 @@ import { WishlistProvider } from "@/contexts/WishlistContext";
 import { LeadCapturePopup } from "@/components/LeadCapturePopup";
 import { useLeadCapture } from "@/hooks/useLeadCapture";
 import SignupGate from "@/components/auth/SignupGate";
+import SocialMediaSidebar from "@/components/SocialMediaSidebar";
 import Index from "./pages/Index";
 import DomainProjects from "./pages/DomainProjects";
 import ProjectDetail from "./pages/ProjectDetail";
@@ -72,6 +73,9 @@ const AppContent = () => {
         onClose={handleClose}
         onSubmit={handleSubmit}
       />
+      
+      {/* Social Media Sidebar */}
+      <SocialMediaSidebar />
     </>
   );
 };
