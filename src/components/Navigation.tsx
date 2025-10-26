@@ -22,6 +22,9 @@ const Navigation = () => {
   const [gallerySubmenuPosition, setGallerySubmenuPosition] = useState({ top: 0, left: 0 });
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
   const [activePGProject, setActivePGProject] = useState<string | null>('Embedded');
+  const [activeUGProject, setActiveUGProject] = useState<string | null>('IEEE Major Projects');
+  const [activeUGSubProject, setActiveUGSubProject] = useState<string | null>('Embedded');
+  const [ieeeDropdownOpen, setIeeeDropdownOpen] = useState(false);
   const galleryRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, user, logout } = useAuth();
   const { totalItems } = useCart();
@@ -83,6 +86,58 @@ const Navigation = () => {
       setActivePGProject(null);
     }, 150);
     setHoverTimeout(timeout);
+  };
+
+  // UG Projects hover handlers
+  const handleUGProjectMouseEnter = (projectType: string) => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setActiveUGProject(projectType);
+    setActiveUGSubProject(null);
+  };
+
+  const handleUGSubProjectMouseEnter = (subProjectType: string) => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setActiveUGSubProject(subProjectType);
+  };
+
+  const handleUGProjectMouseLeave = () => {
+    const timeout = setTimeout(() => {
+      setActiveUGProject(null);
+      setActiveUGSubProject(null);
+    }, 150);
+    setHoverTimeout(timeout);
+  };
+
+  // IEEE Dropdown hover handlers
+  const handleIeeeMouseEnter = () => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+    setIeeeDropdownOpen(true);
+  };
+
+  const handleIeeeMouseLeave = () => {
+    const timeout = setTimeout(() => {
+      setIeeeDropdownOpen(false);
+    }, 150);
+    setHoverTimeout(timeout);
+  };
+
+  // PDF Download handler
+  const handlePdfDownload = (category: string) => {
+    const link = document.createElement('a');
+    link.href = '/Trizen ProblemStatements 2025.pdf';
+    link.download = `Trizen ProblemStatements 2025 - ${category}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   // Cleanup timeout on unmount
@@ -477,13 +532,52 @@ const Navigation = () => {
                   Internships
                 </a>
               </div>
+
+              {/* IEEE TITLES Button */}
+              <div className="hidden lg:block relative">
+                <button
+                  className="bg-gradient-to-b from-cyan-400 to-cyan-600 hover:from-cyan-500 hover:to-cyan-700 text-white font-bold py-2 px-4 rounded-lg border-2 border-yellow-400 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl"
+                  onMouseEnter={handleIeeeMouseEnter}
+                  onMouseLeave={handleIeeeMouseLeave}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  2025-26 IEEE TITLES
+                </button>
+
+                {/* IEEE Dropdown */}
+                {ieeeDropdownOpen && (
+                  <div 
+                    className="absolute top-full left-0 mt-2 w-48 bg-gradient-to-b from-cyan-500 to-cyan-700 rounded-lg shadow-xl z-50"
+                    onMouseEnter={handleIeeeMouseEnter}
+                    onMouseLeave={handleIeeeMouseLeave}
+                  >
+                    <button
+                      onClick={() => handlePdfDownload('Electronics')}
+                      className="w-full text-left px-4 py-3 text-white font-medium hover:bg-cyan-600 transition-colors rounded-t-lg"
+                    >
+                      ELECTRONICS
+                    </button>
+                    <button
+                      onClick={() => handlePdfDownload('Electrical')}
+                      className="w-full text-left px-4 py-3 text-white font-medium hover:bg-cyan-600 transition-colors"
+                    >
+                      ELECTRICAL
+                    </button>
+                    <button
+                      onClick={() => handlePdfDownload('Computer Science')}
+                      className="w-full text-left px-4 py-3 text-white font-medium hover:bg-cyan-600 transition-colors rounded-b-lg"
+                    >
+                      COMPUTER SCIENCE
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Right Side - Search and Auth */}
             <div className="flex items-center gap-2 md:gap-4">
-              <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10 font-medium hidden lg:flex">
-                2025-26 IEEE TITLES
-              </Button>
               <Button variant="ghost" size="sm" className="text-foreground hover:bg-primary/10 hidden md:flex">
                 <Search className="h-4 w-4 mr-2" />
                 <span className="hidden lg:inline">Search</span>
@@ -931,29 +1025,6 @@ const Navigation = () => {
               <span className="text-sm font-medium">+91 8639648822</span>
             </div>
 
-            {/* Cart Button */}
-            <Link to="/cart">
-              <Button variant="outline" size="sm" className="relative">
-                <ShoppingCart className="h-4 w-4" />
-                {totalItems > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {totalItems}
-                  </span>
-                )}
-              </Button>
-            </Link>
-
-            {/* Wishlist Button */}
-            <Link to="/wishlist">
-              <Button variant="outline" size="sm" className="relative">
-                <Heart className="h-4 w-4" />
-                {wishlistItems.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {wishlistItems.length}
-                  </span>
-                )}
-              </Button>
-            </Link>
 
             {/* Start a Project Button */}
             <Button 

@@ -9,12 +9,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, LogOut, Settings, UserCircle, LayoutDashboard } from 'lucide-react';
+import { User, LogOut, Settings, UserCircle, LayoutDashboard, ShoppingCart, Heart } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
+import { useWishlist } from '@/contexts/WishlistContext';
 import { Link } from 'react-router-dom';
 
 const UserMenu: React.FC = () => {
   const { user, logout } = useAuth();
+  const { totalItems } = useCart();
+  const { items: wishlistItems } = useWishlist();
 
   if (!user) return null;
 
@@ -82,13 +86,39 @@ const UserMenu: React.FC = () => {
             <span>Dashboard</span>
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <UserCircle className="mr-2 h-4 w-4" />
-          <span>Profile</span>
+        <DropdownMenuItem asChild>
+          <Link to="/profile">
+            <UserCircle className="mr-2 h-4 w-4" />
+            <span>My Profile</span>
+          </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Settings className="mr-2 h-4 w-4" />
-          <span>Settings</span>
+        <DropdownMenuItem asChild>
+          <Link to="/cart">
+            <ShoppingCart className="mr-2 h-4 w-4" />
+            <span>My Cart</span>
+            {totalItems > 0 && (
+              <span className="ml-auto bg-primary text-primary-foreground text-xs rounded-full px-2 py-1">
+                {totalItems}
+              </span>
+            )}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/wishlist">
+            <Heart className="mr-2 h-4 w-4" />
+            <span>My Wishlist</span>
+            {wishlistItems.length > 0 && (
+              <span className="ml-auto bg-red-500 text-white text-xs rounded-full px-2 py-1">
+                {wishlistItems.length}
+              </span>
+            )}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/settings">
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Settings</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout} className="text-destructive">
