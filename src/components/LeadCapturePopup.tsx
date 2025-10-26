@@ -83,11 +83,13 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email';
+      newErrors.email = 'Please enter a valid email address (e.g., user@example.com)';
     }
 
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
+    } else if (!/^[6-9]\d{9}$/.test(formData.phone.trim())) {
+      newErrors.phone = 'Please enter a valid 10-digit mobile number (e.g., 9876543210)';
     }
 
     if (!formData.college) {
@@ -286,7 +288,7 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                     <Input
                       id="phone"
                       type="tel"
-                      placeholder="Enter your phone number..."
+                      placeholder="9876543210"
                       value={formData.phone}
                       onChange={(e) => handleInputChange('phone', e.target.value)}
                       className={`pl-10 ${errors.phone ? 'border-red-500' : ''}`}

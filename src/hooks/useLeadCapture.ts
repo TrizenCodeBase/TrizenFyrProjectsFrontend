@@ -55,7 +55,10 @@ export const useLeadCapture = () => {
 
   const handleSubmit = async (data: LeadData) => {
     try {
+      // Use production backend URL
       const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://trizenfypcmsbackend.llp.trizenventures.com/api/v1';
+      
+      console.log('🌐 API URL:', API_BASE_URL);
       
       const response = await fetch(`${API_BASE_URL}/leads`, {
         method: 'POST',
@@ -70,18 +73,30 @@ export const useLeadCapture = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
+        console.error('❌ API Error:', errorData);
+        
+        // Handle validation errors specifically
+        if (response.status === 400 && errorData.errors) {
+          const validationErrors = Object.values(errorData.errors).join(', ');
+          throw new Error(`Validation Error: ${validationErrors}`);
+        }
+        
         throw new Error(errorData.message || 'Failed to submit lead');
       }
 
       const result = await response.json();
       console.log('✅ Lead captured successfully:', result);
       
-      // Show success message
-      alert('Thank you for your interest! We\'ll get back to you soon.');
+      // Show generic success message for all submissions
+      alert('Thanks for your interest, we will get back to you');
       
     } catch (error) {
       console.error('Error submitting lead:', error);
-      alert('Sorry, there was an error submitting your information. Please try again.');
+      
+      // Show specific error message to user
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      alert(`Error: ${errorMessage}`);
+      
       throw error;
     }
   };
