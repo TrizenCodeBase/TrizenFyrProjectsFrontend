@@ -148,7 +148,7 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto">
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -156,17 +156,17 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
       />
       
       {/* Popup */}
-      <div className="relative w-full max-w-5xl mx-4 bg-white rounded-xl shadow-2xl overflow-hidden">
-        <div className="flex flex-col md:flex-row min-h-[450px]">
+      <div className="relative w-full max-w-5xl mx-4 my-4 md:my-8 bg-white rounded-xl shadow-2xl overflow-hidden">
+        <div className="flex flex-col md:flex-row min-h-[450px] max-h-[90vh] md:max-h-[80vh]">
           {/* Left Side - Promotional */}
-          <div className="w-full md:w-2/5 bg-gradient-to-br from-indigo-900 via-indigo-800 to-indigo-700 relative overflow-hidden">
+          <div className="w-full md:w-2/5 bg-gradient-to-br from-indigo-900 via-indigo-800 to-indigo-700 relative overflow-hidden min-h-[200px] md:min-h-[450px]">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10">
               <div className="absolute top-10 right-10 w-32 h-32 bg-indigo-400 rounded-full blur-3xl" />
               <div className="absolute bottom-20 left-10 w-24 h-24 bg-indigo-300 rounded-full blur-2xl" />
             </div>
             
-            <div className="relative z-10 p-4 md:p-6 flex flex-col justify-between text-white">
+            <div className="relative z-10 p-4 md:p-6 flex flex-col justify-between text-white h-full">
               <div>
                 <div className="flex items-center mb-3">
                   <img 
@@ -212,16 +212,16 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
           </div>
           
           {/* Right Side - Form */}
-          <div className="w-full md:w-3/5 p-4 md:p-6">
+          <div className="w-full md:w-3/5 p-4 md:p-6 overflow-y-auto">
             {/* Close Button */}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 w-6 h-6 bg-indigo-100 hover:bg-indigo-200 rounded-full flex items-center justify-center transition-colors"
+              className="absolute top-3 right-3 w-6 h-6 bg-indigo-100 hover:bg-indigo-200 rounded-full flex items-center justify-center transition-colors z-10"
             >
               <X className="w-3 h-3 text-indigo-600" />
             </button>
             
-            <div className="max-w-lg mx-auto">
+            <div className="max-w-lg mx-auto pt-2">
               <div className="text-center mb-4">
                 <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-1">
                   Start Your Engineering Journey
@@ -231,7 +231,7 @@ export const LeadCapturePopup: React.FC<LeadCapturePopupProps> = ({
                 </p>
               </div>
               
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="space-y-3 pb-4">
                 {/* First Row - Name and Email */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-1">
