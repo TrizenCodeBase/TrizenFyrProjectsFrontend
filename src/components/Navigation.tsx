@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -631,6 +631,119 @@ const Navigation = () => {
     );
   };
 
+  // Nested mobile section component for hierarchical structure
+  const MobileNestedSection = ({ 
+    title, 
+    children, 
+    level = 0 
+  }: { 
+    title: string; 
+    children: React.ReactNode; 
+    level?: number;
+  }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    
+    return (
+      <div className={`${level > 0 ? 'ml-4 mt-2' : ''} border-b border-border/20 ${level === 0 ? 'py-4' : 'py-2'}`}>
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center justify-between w-full text-left font-medium text-foreground hover:text-primary transition-colors"
+        >
+          <span className={level === 0 ? 'text-base' : 'text-sm'}>{title}</span>
+          <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+        {isOpen && (
+          <div className="mt-2 space-y-2">
+            {children}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Function to render UG Projects mobile menu with hierarchical structure matching desktop
+  const renderUGProjectsMobileMenu = () => {
+    return (
+      <div className="border-b border-border/20 py-4">
+        <MobileNestedSection title="UG Projects" level={0}>
+          {Object.entries(ugProjectsData).map(([projectType, projectData]) => (
+            <MobileNestedSection key={projectType} title={projectType} level={1}>
+              {Object.entries(projectData).map(([category, categoryData]) => {
+                if (Array.isArray(categoryData)) {
+                  // Direct array categories (Image Processing, Communications, etc.)
+                  if (categoryData.length === 0) return null;
+                  return (
+                    <div key={category} className="ml-4 mt-2 mb-2">
+                      <h4 className="font-semibold text-primary text-xs uppercase tracking-wide mb-2">
+                        {category}
+                      </h4>
+                      <div className="space-y-1 ml-2">
+                        {categoryData.map((item, index) => (
+                          <a
+                            key={index}
+                            href="#"
+                            className="block text-sm text-muted-foreground hover:text-primary transition-colors"
+                          >
+                            {item}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                } else if (typeof categoryData === 'object' && categoryData !== null) {
+                  // Object categories with sub-sections (Embedded, Matlab, etc.)
+                  const hasSubSections = Object.values(categoryData).some(
+                    subItems => Array.isArray(subItems) && subItems.length > 0
+                  );
+                  
+                  if (!hasSubSections) return null;
+                  
+                  return (
+                    <MobileNestedSection key={category} title={category} level={2}>
+                      {Object.entries(categoryData).map(([subCategory, subItems]) => {
+                        if (!Array.isArray(subItems) || subItems.length === 0) return null;
+                        
+                        // Format sub-category name to match mobile view style
+                        let subCategoryName: string;
+                        if (category === 'Embedded' && subCategory === 'Domains') {
+                          subCategoryName = 'EMBEDDED DOMAINS';
+                        } else if (subCategory === 'Domains' && category !== 'Embedded') {
+                          subCategoryName = `${category.toUpperCase()} - ${subCategory.toUpperCase()}`;
+                        } else {
+                          subCategoryName = subCategory.toUpperCase();
+                        }
+                        
+                        return (
+                          <div key={subCategory} className="ml-4 mt-2 mb-2">
+                            <h4 className="font-semibold text-primary text-xs uppercase tracking-wide mb-2">
+                              {subCategoryName}
+                            </h4>
+                            <div className="space-y-1 ml-2">
+                              {subItems.map((item, index) => (
+                                <a
+                                  key={index}
+                                  href="#"
+                                  className="block text-sm text-muted-foreground hover:text-primary transition-colors"
+                                >
+                                  {item}
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </MobileNestedSection>
+                  );
+                }
+                return null;
+              })}
+            </MobileNestedSection>
+          ))}
+        </MobileNestedSection>
+      </div>
+    );
+  };
+
   return (
     <nav className="bg-background/95 backdrop-blur-md border-b border-border/20 shadow-sm sticky top-0 z-50">
       {/* First Navbar - Top Header */}
@@ -653,13 +766,13 @@ const Navigation = () => {
                 <a href="#" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
                   PhD Services
                 </a>
-                <a href="#" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
+                <a href="https://community.trizenventures.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
                   Workshops
                 </a>
-                <a href="#" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
+                <a href="https://courses.trizenventures.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
                   Trainings
                 </a>
-                <a href="#" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
+                <a href="https://careers.trizenventures.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 font-medium text-sm transition-colors">
                   Internships
                 </a>
               </div>
@@ -707,8 +820,14 @@ const Navigation = () => {
               </div>
             </div>
 
-            {/* Right Side - Search and Auth */}
+            {/* Right Side - Phone Number, Search and Auth */}
             <div className="flex items-center gap-2 md:gap-4">
+              {/* Phone Number */}
+              <div className="hidden md:flex items-center gap-2 text-primary">
+                <Phone className="h-4 w-4" />
+                <span className="text-sm font-medium">+91 8247422730</span>
+              </div>
+              
               <Button variant="ghost" size="sm" className="text-foreground hover:bg-primary/10 hidden md:flex">
                 <Search className="h-4 w-4 mr-2" />
                 <span className="hidden lg:inline">Search</span>
@@ -760,9 +879,9 @@ const Navigation = () => {
                     <div className="space-y-2">
                       <h3 className="font-semibold text-primary mb-3">Services</h3>
                       <a href="#" className="block text-foreground hover:text-primary transition-colors">PhD Services</a>
-                      <a href="#" className="block text-foreground hover:text-primary transition-colors">Workshops</a>
-                      <a href="#" className="block text-foreground hover:text-primary transition-colors">Trainings</a>
-                      <a href="#" className="block text-foreground hover:text-primary transition-colors">Internships</a>
+                      <a href="https://community.trizenventures.com" target="_blank" rel="noopener noreferrer" className="block text-foreground hover:text-primary transition-colors">Workshops</a>
+                      <a href="https://courses.trizenventures.com" target="_blank" rel="noopener noreferrer" className="block text-foreground hover:text-primary transition-colors">Trainings</a>
+                      <a href="https://careers.trizenventures.com" target="_blank" rel="noopener noreferrer" className="block text-foreground hover:text-primary transition-colors">Internships</a>
                     </div>
 
                     {/* Mobile Project Sections */}
@@ -808,19 +927,7 @@ const Navigation = () => {
                       ]}
                     />
 
-                    <MobileProjectSection 
-                      title="UG Projects"
-                      items={[
-                        {
-                          category: "Embedded Domains",
-                          links: ["Robotics", "IOT", "Deep Learning", "Industrial Automation", "Biomedical", "Renewable"]
-                        },
-                        {
-                          category: "Controllers",
-                          links: ["ARM7", "Raspberry pi", "NodeMCU", "Arduino", "PIC16F77A"]
-                        }
-                      ]}
-                    />
+                    {renderUGProjectsMobileMenu()}
 
                     {/* Mobile Contact Info */}
                     <div className="pt-6 mt-6 border-t border-border bg-secondary/30 rounded-lg p-4">

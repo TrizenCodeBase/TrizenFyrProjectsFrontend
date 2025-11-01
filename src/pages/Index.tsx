@@ -14,11 +14,12 @@ const Index = () => {
     <div className="min-h-screen">
       <Navigation />
       <HeroSection />
-      <TrustSection />
       <ProjectDomainsSection />
+      <TrustSection />
+      {/* <ProjectDomainsSection /> */}
       <ProcessSection />
       <SampleProjectsSection />
-      <DeliverablesSection />
+      {/* <DeliverablesSection /> */}
       <LeadCaptureSection />
       <Footer />
       <FloatingWhatsApp />

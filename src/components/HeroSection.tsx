@@ -1,7 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Play, Lightbulb } from "lucide-react";
+import CustomProblemStatementModal from "./CustomProblemStatementModal";
+import { useState } from "react";
 
 const HeroSection = () => {
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+
   const scrollToProjectDomains = () => {
     const element = document.getElementById('project-domains');
     if (element) {
@@ -67,6 +71,21 @@ const HeroSection = () => {
               <Play className="mr-2 h-5 w-5 transition-transform group-hover:scale-110" />
               Start Your Project
             </Button>
+
+            {/* <CustomProblemStatementModal 
+              open={customModalOpen}
+              onOpenChange={setCustomModalOpen}
+              trigger={
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  className="border-2 border-amber-400 text-amber-300 hover:bg-amber-500 hover:text-white px-8 py-6 text-lg font-semibold group backdrop-blur-sm bg-white/10 transition-all duration-300 animate-pulse border-dashed"
+                >
+                  <Lightbulb className="mr-2 h-5 w-5 transition-transform group-hover:scale-110" />
+                  Have Your Own Idea?
+                </Button>
+              }
+            /> */}
           </div>
 
           {/* Enhanced Trust Indicators with Dark Theme */}

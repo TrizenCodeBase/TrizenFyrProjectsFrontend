@@ -1,8 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { 
   Brain, 
@@ -14,23 +11,16 @@ import {
   Network, 
   Cpu,
   ArrowRight,
-  Users
+  Lightbulb
 } from "lucide-react";
-import { problemService } from "@/services/problemService";
 import { analyticsService } from "@/services/analyticsService";
 import { useAuth } from "@/contexts/AuthContext";
+import CustomProblemStatementModal from "./CustomProblemStatementModal";
+import { useState } from "react";
 
 const ProjectDomainsSection = () => {
   const { user } = useAuth();
-  
-  // Fetch domain statistics
-  const { data: domainStats, isLoading, error } = useQuery({
-    queryKey: ['domain-stats'],
-    queryFn: () => problemService.getDomainStats(),
-    retry: 1,
-    retryDelay: 1000,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
+  const [customModalOpen, setCustomModalOpen] = useState(false);
 
   // Track domain clicks for analytics
   const handleDomainClick = async (domainTitle: string) => {
@@ -42,114 +32,102 @@ const ProjectDomainsSection = () => {
       icon: Brain,
       title: "AI & Machine Learning",
       description: "Intelligent systems, predictive analytics, computer vision, NLP projects",
-      gradient: "from-purple-500 to-pink-500"
+      headerColor: "bg-blue-600"
     },
     {
       icon: Wifi,
       title: "IoT & Embedded Systems", 
       description: "Smart devices, sensor networks, automation, real-time monitoring",
-      gradient: "from-blue-500 to-cyan-500"
+      headerColor: "bg-emerald-600"
     },
     {
       icon: Cloud,
       title: "Cloud Computing",
       description: "AWS, Azure, distributed systems, microservices architecture",
-      gradient: "from-green-500 to-teal-500"
+      headerColor: "bg-cyan-600"
     },
     {
       icon: Smartphone,
       title: "Web & Mobile Applications",
       description: "React, Flutter, full-stack development, responsive designs",
-      gradient: "from-orange-500 to-red-500"
+      headerColor: "bg-purple-600"
     },
     {
       icon: Shield,
       title: "Cybersecurity & Blockchain",
       description: "Security protocols, encryption, smart contracts, decentralized apps",
-      gradient: "from-indigo-500 to-purple-500"
+      headerColor: "bg-orange-600"
     },
     {
       icon: BarChart3,
       title: "Data Science & Analytics",
       description: "Big data processing, visualization, statistical analysis, insights",
-      gradient: "from-yellow-500 to-orange-500"
+      headerColor: "bg-indigo-600"
     },
     {
       icon: Network,
       title: "Networking & Communication",
       description: "Network protocols, wireless systems, communication frameworks",
-      gradient: "from-teal-500 to-blue-500"
+      headerColor: "bg-teal-600"
     },
     {
       icon: Cpu,
       title: "Mechanical / ECE Projects",
       description: "Hardware integration, control systems, signal processing",
-      gradient: "from-rose-500 to-pink-500"
+      headerColor: "bg-rose-600"
     }
   ];
 
-  const getProjectCount = (domainTitle: string) => {
-    if (!domainStats) return 0;
-    const stat = domainStats.find(s => s._id === domainTitle);
-    return stat ? stat.count : 0;
-  };
-
   return (
-    <section id="project-domains" className="py-20 bg-background">
+    <section id="project-domains" className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50/50">
       <div className="container mx-auto px-6">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
+        {/* Section Header - Enhanced */}
+        <div className="text-center mb-16 max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6 tracking-tight">
             Project Domains
           </h2>
-          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
             Explore cutting-edge technology domains and find the perfect project that aligns with your career goals
           </p>
         </div>
 
-        {/* Domains Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+        {/* Domains Grid - Professional Layout */}
+        <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto mb-12">
           {domains.map((domain, index) => {
-            const projectCount = getProjectCount(domain.title);
-            
             return (
               <Link 
                 key={domain.title} 
                 to={`/projects/domain/${encodeURIComponent(domain.title)}`}
                 onClick={() => handleDomainClick(domain.title)}
+                className="group"
               >
                 <Card 
-                  className="card-hover cursor-pointer border-2 hover:border-primary/20 group animate-slide-up"
-                  style={{animationDelay: `${index * 0.1}s`}}
+                  className="h-full cursor-pointer border-0 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-white group"
                 >
-                  <CardHeader className="pb-4">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-r ${domain.gradient} shadow-elegant group-hover:shadow-glow transition-all duration-300`}>
-                        <domain.icon className="h-7 w-7 text-white" />
-                      </div>
-                      {isLoading ? (
-                        <Skeleton className="h-6 w-12" />
-                      ) : (
-                        <Badge variant="secondary" className="flex items-center gap-1">
-                          <Users className="h-3 w-3" />
-                          {projectCount}
-                        </Badge>
-                      )}
-                    </div>
-                    <CardTitle className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+                  {/* Colored Header Section */}
+                  <div className={`${domain.headerColor} p-6 flex items-center justify-center`}>
+                    <domain.icon className="h-10 w-10 text-white" strokeWidth={2} />
+                  </div>
+                  
+                  {/* White Body Section */}
+                  <CardContent className="p-6 bg-white">
+                    {/* Title */}
+                    <CardTitle className="text-lg font-bold text-foreground mb-3 group-hover:text-primary transition-colors leading-tight">
                       {domain.title}
                     </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <CardDescription className="text-muted-foreground mb-6 leading-relaxed">
+                    
+                    {/* Description */}
+                    <CardDescription className="text-gray-600 mb-6 leading-relaxed text-sm">
                       {domain.description}
                     </CardDescription>
+                    
+                    {/* CTA Button - Subtle and Clean */}
                     <Button 
                       variant="ghost" 
-                      className="w-full text-primary hover:text-primary-foreground hover:bg-primary group/btn"
+                      className="w-full text-foreground hover:text-primary hover:bg-primary/5 transition-all duration-300 group/btn font-medium justify-start"
                     >
                       Explore Projects
-                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                     </Button>
                   </CardContent>
                 </Card>
@@ -158,18 +136,57 @@ const ProjectDomainsSection = () => {
           })}
         </div>
 
-        {/* Call to Action */}
-        <div className="text-center mt-16">
-          <p className="text-muted-foreground mb-6">
-            Can't find your domain? We cover many more specialized areas.
+        {/* Custom Problem Statement CTA Banner */}
+        <div className="mt-16 max-w-4xl mx-auto px-4 md:px-0">
+          <Card className="bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10 border-2 border-primary/30 shadow-elegant overflow-hidden">
+            <CardContent className="p-6 sm:p-8 md:p-10">
+              <div className="flex flex-col md:flex-row items-center gap-6">
+                <div className="flex-shrink-0">
+                  <div className="w-14 h-14 md:w-16 md:h-16 bg-gradient-primary rounded-full flex items-center justify-center shadow-lg">
+                    <Lightbulb className="h-7 w-7 md:h-8 md:w-8 text-primary-foreground" />
+                  </div>
+                </div>
+                <div className="flex-1 text-center md:text-left w-full">
+                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-3 break-words">
+                    Have Your Own Project Idea?
+                  </h3>
+                  <p className="text-gray-600 mb-5 text-sm sm:text-base leading-relaxed break-words hyphens-auto">
+                    Don't see what you're looking for? Submit your custom problem statement and we'll help bring your unique project to life with expert guidance and implementation.
+                  </p>
+                  <div className="w-full">
+                    <CustomProblemStatementModal 
+                      open={customModalOpen}
+                      onOpenChange={setCustomModalOpen}
+                      trigger={
+                        <Button 
+                          size="lg" 
+                          className="w-full sm:w-auto bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-lg hover:shadow-xl px-4 sm:px-8 py-5 sm:py-6 text-sm sm:text-base font-semibold transition-all duration-300 group"
+                        >
+                          <Lightbulb className="mr-2 h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110 flex-shrink-0" />
+                          <span className="break-words">Submit Your Custom Problem Statement</span>
+                          <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:translate-x-1 flex-shrink-0" />
+                        </Button>
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Call to Action - Enhanced */}
+        <div className="text-center mt-8 sm:mt-12 px-4 md:px-0">
+          <p className="text-gray-600 mb-6 text-sm sm:text-base break-words px-2">
+            Can't find your domain? Contact us to discuss your project requirements. Call us at +91 8639648822.
           </p>
-          <Button 
+          {/* <Button 
             size="lg" 
-            className="bg-primary hover:bg-primary-dark shadow-elegant px-8"
+            className="bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-xl px-8 py-6 text-base font-semibold transition-all duration-300"
           >
             View All Domains
             <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
+          </Button> */}
         </div>
       </div>
     </section>

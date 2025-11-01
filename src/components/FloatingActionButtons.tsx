@@ -11,7 +11,7 @@ const FloatingActionButtons = () => {
         aria-label="Call Support"
       >
         <Phone className="h-7 w-7" />
-        
+
         {/* Tooltip */}
         <div className="absolute left-full ml-3 px-2 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
           Call Support

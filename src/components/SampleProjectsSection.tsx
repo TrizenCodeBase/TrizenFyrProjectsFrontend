@@ -10,6 +10,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 const SampleProjectsSection = () => {
   const { addToCart, isInCart } = useCart();
@@ -18,10 +19,51 @@ const SampleProjectsSection = () => {
   const navigate = useNavigate();
 
   // Fetch featured projects from API
-  const { data: featuredProjects, isLoading } = useQuery({
+  const { data: featuredProjects, isLoading: isLoadingFeatured, error: featuredError } = useQuery({
     queryKey: ['featured-projects'],
-    queryFn: () => problemService.getFeaturedProblems(4),
+    queryFn: async () => {
+      try {
+        const result = await problemService.getFeaturedProblems(4);
+        // Debug logging in development
+        if (import.meta.env.DEV) {
+          console.log('Featured Projects API Response:', result);
+        }
+        return result;
+      } catch (error) {
+        console.error('Error fetching featured projects:', error);
+        return [];
+      }
+    },
+    retry: 2,
+    retryDelay: 1000,
   });
+
+  // Fallback 1: Fetch popular projects if no featured projects available
+  const { data: popularProjects, isLoading: isLoadingPopular } = useQuery({
+    queryKey: ['popular-projects-fallback'],
+    queryFn: () => problemService.getPopularProblems(4),
+    enabled: !isLoadingFeatured && (!featuredProjects || featuredProjects.length === 0),
+    retry: 1,
+  });
+
+  // Fallback 2: Fetch recent projects if no featured or popular projects
+  const { data: recentProjectsData, isLoading: isLoadingRecent } = useQuery({
+    queryKey: ['recent-projects-fallback'],
+    queryFn: () => problemService.getProblems({ limit: 4, status: 'Active' }),
+    enabled: !isLoadingFeatured && !isLoadingPopular && 
+             (!featuredProjects || featuredProjects.length === 0) && 
+             (!popularProjects || popularProjects.length === 0),
+    retry: 1,
+  });
+
+  // Use featured projects if available, otherwise use popular, then recent
+  const displayProjects = (featuredProjects && featuredProjects.length > 0) 
+    ? featuredProjects 
+    : ((popularProjects && popularProjects.length > 0) 
+      ? popularProjects 
+      : (recentProjectsData?.data || []));
+  
+  const isLoading = isLoadingFeatured || isLoadingPopular || isLoadingRecent;
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -92,188 +134,160 @@ const SampleProjectsSection = () => {
           </p>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+        {/* Projects Carousel */}
+        <div className="relative">
           {isLoading ? (
-            // Loading skeletons
-            Array.from({ length: 4 }).map((_, index) => (
-              <Card key={index} className="border-2 animate-slide-up" style={{animationDelay: `${index * 0.1}s`}}>
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between mb-3">
-                    <Skeleton className="h-6 w-24" />
-                    <Skeleton className="h-6 w-16" />
-                  </div>
-                  <Skeleton className="h-6 w-full mb-2" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-3/4" />
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div>
-                    <Skeleton className="h-4 w-32 mb-3" />
-                    <div className="flex flex-wrap gap-2">
-                      {Array.from({ length: 4 }).map((_, i) => (
-                        <Skeleton key={i} className="h-5 w-16" />
-                      ))}
+            // Loading skeletons - show in grid for loading state
+            <div className="grid md:grid-cols-2 gap-8 max-w-7xl mx-auto">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Card key={index} className="border-2 animate-slide-up" style={{animationDelay: `${index * 0.1}s`}}>
+                  <CardHeader className="pb-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <Skeleton className="h-6 w-24" />
+                      <Skeleton className="h-6 w-16" />
                     </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Skeleton className="h-4 w-20" />
-                    <Skeleton className="h-4 w-24" />
-                  </div>
-                  <Skeleton className="h-10 w-full" />
-                </CardContent>
-              </Card>
-            ))
-          ) : featuredProjects && featuredProjects.length > 0 ? (
-            featuredProjects.map((project, index) => (
-              <Card 
-                key={project._id}
-                className={`card-hover border-2 ${project.featured ? 'border-primary/30 bg-gradient-to-br from-primary/5 to-primary-light/5' : 'border-border'} animate-slide-up`}
-                style={{animationDelay: `${index * 0.1}s`}}
-              >
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between mb-3">
-                    <Badge variant="secondary" className="mb-2">
-                      {project.domain}
-                    </Badge>
-                    <div className="flex items-center gap-2">
-                      {project.featured && (
-                        <Badge className="bg-gradient-primary text-primary-foreground border-0">
-                          <Star className="h-3 w-3 mr-1" />
-                          Featured
-                        </Badge>
-                      )}
-                      <Badge className={getDifficultyColor(project.difficulty)}>
-                        {project.difficulty}
-                      </Badge>
+                    <Skeleton className="h-6 w-full mb-2" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div>
+                      <Skeleton className="h-4 w-32 mb-3" />
+                      <div className="flex flex-wrap gap-2">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                          <Skeleton key={i} className="h-5 w-16" />
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline" className="font-mono text-xs">
-                      {project.id}
-                    </Badge>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Eye className="h-3 w-3" />
-                      {project.viewCount}
+                    <div className="grid grid-cols-2 gap-4">
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-4 w-24" />
                     </div>
-                  </div>
-                  <CardTitle className="text-xl font-bold text-foreground leading-tight">
-                    {project.title}
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground leading-relaxed line-clamp-3">
-                    {project.abstract}
-                  </CardDescription>
-                </CardHeader>
-
-                <CardContent className="space-y-6">
-                  {/* Technologies */}
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground mb-3">Technologies Used:</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {project.technologies.slice(0, 5).map((tech, techIndex) => (
-                        <Badge key={techIndex} variant="outline" className="text-xs">
-                          {tech}
-                        </Badge>
-                      ))}
-                      {project.technologies.length > 5 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{project.technologies.length - 5}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Project Info */}
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="h-4 w-4" />
-                      <span>{project.duration}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <MessageCircle className="h-4 w-4" />
-                      <span>24/7 Support</span>
-                    </div>
-                  </div>
-
-                  {/* Deliverables */}
-                  <div>
-                    <h4 className="text-sm font-semibold text-foreground mb-3">What You Get:</h4>
-                    <div className="grid grid-cols-2 gap-2">
-                      {project.deliverables.slice(0, 4).map((item, deliverableIndex) => (
-                        <div key={deliverableIndex} className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
-                          <span className="line-clamp-1">{item}</span>
+                    <Skeleton className="h-10 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : displayProjects && displayProjects.length > 0 ? (
+            <Carousel
+              opts={{
+                align: "start",
+                loop: false,
+                slidesToScroll: 1,
+              }}
+              className="w-full"
+            >
+              <CarouselContent className="-ml-2 md:-ml-4 max-w-7xl mx-auto">
+                {displayProjects.map((project, index) => (
+                  <CarouselItem key={project._id} className="pl-2 md:pl-4 basis-full md:basis-1/2">
+                    <Card 
+                      className={`card-hover border-2 h-full ${project.featured ? 'border-primary/30 bg-gradient-to-br from-primary/5 to-primary-light/5' : 'border-border'}`}
+                    >
+                      <CardHeader className="pb-4">
+                        <div className="flex items-start justify-between mb-3">
+                          <Badge variant="secondary" className="mb-2">
+                            {project.domain}
+                          </Badge>
+                          <div className="flex items-center gap-2">
+                            {project.featured && (
+                              <Badge className="bg-gradient-primary text-primary-foreground border-0">
+                                <Star className="h-3 w-3 mr-1" />
+                                Featured
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <Badge variant="outline" className="font-mono text-xs">
+                            {project.id}
+                          </Badge>
+                        </div>
+                        <CardTitle className="text-xl font-bold text-foreground leading-tight">
+                          {project.title}
+                        </CardTitle>
+                        <CardDescription className="text-muted-foreground leading-relaxed line-clamp-3">
+                          {project.abstract}
+                        </CardDescription>
+                      </CardHeader>
 
-                  {/* Price Display */}
-                  <div className="text-center py-3 border-t border-border">
-                    <div className="text-2xl font-bold text-primary mb-1">₹15,000</div>
-                    <div className="text-sm text-muted-foreground">Complete project package</div>
-                  </div>
+                      <CardContent className="space-y-6">
+                        {/* Technologies */}
+                        <div>
+                          <h4 className="text-sm font-semibold text-foreground mb-3">Technologies Used:</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {project.technologies.slice(0, 5).map((tech, techIndex) => (
+                              <Badge key={techIndex} variant="outline" className="text-xs">
+                                {tech}
+                              </Badge>
+                            ))}
+                            {project.technologies.length > 5 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{project.technologies.length - 5}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
 
-                  {/* CTA */}
-                  <div className="space-y-3">
-                    <div className="flex gap-2">
-                      <Button asChild variant="outline" className="flex-1">
-                        <Link to={`/projects/${project.id}`}>
-                          View Details
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
-                      <Button 
-                        className="flex-1 bg-primary hover:bg-primary-dark shadow-elegant group"
-                        onClick={() => window.open('https://wa.me/918639648822', '_blank')}
-                      >
-                        Contact Us
-                        <MessageCircle className="ml-2 h-4 w-4" />
-                      </Button>
-                    </div>
-                    
-                    {/* Cart and Wishlist Actions */}
-                    <div className="flex gap-2">
-                      <Button 
-                        variant="outline"
-                        className={`flex-1 ${
-                          isInCart(project.id) 
-                            ? 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100' 
-                            : 'border-purple-300 text-purple-700 hover:bg-purple-50'
-                        }`}
-                        onClick={() => handleAddToCart(project)}
-                      >
-                        <ShoppingCart className="mr-2 h-4 w-4" />
-                        {isInCart(project.id) ? 'In Cart' : 'Add to Cart'}
-                      </Button>
-                      
-                      <Button 
-                        variant="outline"
-                        className={`flex-1 ${
-                          isInWishlist(project.id) 
-                            ? 'bg-red-50 border-red-300 text-red-700 hover:bg-red-100' 
-                            : 'border-purple-300 text-purple-700 hover:bg-purple-50'
-                        }`}
-                        onClick={() => handleAddToWishlist(project)}
-                      >
-                        <Heart className={`mr-2 h-4 w-4 ${isInWishlist(project.id) ? 'fill-current' : ''}`} />
-                        {isInWishlist(project.id) ? 'Saved' : 'Wishlist'}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
+                        {/* Deliverables */}
+                        <div>
+                          <h4 className="text-sm font-semibold text-foreground mb-3">What You Get:</h4>
+                          <div className="grid grid-cols-2 gap-2">
+                            {project.deliverables.slice(0, 4).map((item, deliverableIndex) => (
+                              <div key={deliverableIndex} className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
+                                <span className="line-clamp-1">{item}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* CTA */}
+                        <div className="space-y-3">
+                          <div className="flex gap-2">
+                            <Button asChild variant="outline" className="flex-1">
+                              <Link to={`/projects/${project.id}`}>
+                                View Details
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                              </Link>
+                            </Button>
+                            <Button 
+                              className="flex-1 bg-primary hover:bg-primary-dark shadow-elegant group"
+                              onClick={() => window.open('https://wa.me/918639648822', '_blank')}
+                            >
+                              Contact Us
+                              <MessageCircle className="ml-2 h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="flex -left-4 md:-left-12 lg:-left-16 h-10 w-10 md:h-12 md:w-12 bg-white border-2 border-gray-200 hover:bg-gray-50 hover:border-primary shadow-lg z-10" />
+              <CarouselNext className="flex -right-4 md:-right-12 lg:-right-16 h-10 w-10 md:h-12 md:w-12 bg-white border-2 border-gray-200 hover:bg-gray-50 hover:border-primary shadow-lg z-10" />
+            </Carousel>
           ) : (
-            // Fallback when no featured projects
-            <div className="col-span-2 text-center py-12">
-              <Code className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                No Featured Projects Available
+            // Fallback when no projects available
+            <div className="text-center py-16">
+              <Code className="h-16 w-16 text-muted-foreground mx-auto mb-6 opacity-50" />
+              <h3 className="text-xl font-semibold text-foreground mb-3">
+                {featuredError ? 'Unable to Load Projects' : 'No Projects Available'}
               </h3>
-              <p className="text-muted-foreground mb-4">
-                Check back soon for our latest featured projects!
+              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                {featuredError 
+                  ? 'We encountered an issue loading projects. Please try refreshing the page or contact support.'
+                  : 'Check back soon for our latest projects!'}
               </p>
+              {featuredError && (
+                <Button 
+                  onClick={() => window.location.reload()}
+                  variant="outline"
+                  className="mb-4"
+                >
+                  Refresh Page
+                </Button>
+              )}
             </div>
           )}
         </div>
