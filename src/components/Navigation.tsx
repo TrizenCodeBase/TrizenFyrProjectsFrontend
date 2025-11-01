@@ -823,10 +823,10 @@ const Navigation = () => {
             {/* Right Side - Phone Number, Search and Auth */}
             <div className="flex items-center gap-2 md:gap-4">
               {/* Phone Number */}
-              <div className="hidden md:flex items-center gap-2 text-primary">
+              {/* <div className="hidden md:flex items-center gap-2 text-primary">
                 <Phone className="h-4 w-4" />
                 <span className="text-sm font-medium">+91 8247422730</span>
-              </div>
+              </div> */}
               
               <Button variant="ghost" size="sm" className="text-foreground hover:bg-primary/10 hidden md:flex">
                 <Search className="h-4 w-4 mr-2" />
