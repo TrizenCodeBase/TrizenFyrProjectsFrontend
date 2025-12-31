@@ -38,6 +38,7 @@ import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import ProjectFunnelForm from '@/components/ProjectFunnelForm';
 
 const DomainProjects = () => {
   const { domain } = useParams<{ domain: string }>();
@@ -207,6 +208,25 @@ const DomainProjects = () => {
     <div className="min-h-screen bg-gray-50">
       <UrgencyBanner />
       <Navigation />
+      
+      {/* Lead Capture Form Section - Add at the top */}
+      <section className="py-12 bg-gradient-to-r from-primary/10 to-secondary/10">
+        <div className="container mx-auto px-4 max-w-2xl">
+          <ProjectFunnelForm 
+            domain={domainName}
+            onSubmit={(data) => {
+              // Navigate to thank you page
+              navigate('/thank-you', { 
+                state: { 
+                  name: data.lead?.name,
+                  domain: data.lead?.domain,
+                  whatsappLink: data.whatsappLink || 'https://wa.me/918247422730'
+                } 
+              });
+            }}
+          />
+        </div>
+      </section>
       
       {/* Hero Section */}
       <div className="relative bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 overflow-hidden">

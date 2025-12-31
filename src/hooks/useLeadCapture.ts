@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_BASE_URL } from '@/config/api';
 
 interface LeadData {
   name: string;
@@ -55,9 +56,6 @@ export const useLeadCapture = () => {
 
   const handleSubmit = async (data: LeadData) => {
     try {
-      // Use production backend URL
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://trizenfypcmsbackend.llp.trizenventures.com/api/v1';
-      
       console.log('🌐 API URL:', API_BASE_URL);
       
       const response = await fetch(`${API_BASE_URL}/leads`, {

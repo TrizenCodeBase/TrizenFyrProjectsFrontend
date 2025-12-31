@@ -12,6 +12,7 @@ import SignupGate from "@/components/auth/SignupGate";
 import SocialMediaSidebar from "@/components/SocialMediaSidebar";
 import FloatingActionButtons from "@/components/FloatingActionButtons";
 import Index from "./pages/Index";
+import SelectDomain from "./pages/SelectDomain";
 import DomainProjects from "./pages/DomainProjects";
 import ProjectDetail from "./pages/ProjectDetail";
 import { useParams } from "react-router-dom";
@@ -21,6 +22,8 @@ import Dashboard from "./pages/Dashboard";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import Checkout from "./pages/Checkout";
+import ThankYou from "./pages/ThankYou";
+import DownloadPDF from "./pages/DownloadPDF";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -55,6 +58,9 @@ const AppContent = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/thank-you" element={<ThankYou />} />
+          <Route path="/download/:leadId" element={<DownloadPDF />} />
+          <Route path="/projects" element={<SelectDomain />} />
           <Route 
             path="/projects/domain/:domain" 
             element={<DomainProjects />} 
