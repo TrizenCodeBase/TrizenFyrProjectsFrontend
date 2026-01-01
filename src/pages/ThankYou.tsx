@@ -19,7 +19,7 @@ const ThankYou = () => {
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
             <h1 className="text-2xl font-bold mb-4">Thank You{name ? `, ${name}` : ''}! 🎉</h1>
             <p className="text-sm text-gray-700 mb-4">
-              Click the button below to contact us on WhatsApp and get your FREE {domain || 'projects'} PDF! 📱
+              Click the button below and get your {domain || 'projects'} PDF! 📱
             </p>
             
             <Button 
@@ -39,9 +39,6 @@ const ThankYou = () => {
                 Donwload the PDF
               </a>
             </Button>
-            <p className="text-sm text-gray-500 mb-6">
-              Click to start a chat with us on WhatsApp! 💬
-            </p>
             <Link to="/">
               <Button variant="outline" className="w-full">
                 <ArrowLeft className="mr-2 h-4 w-4" />
