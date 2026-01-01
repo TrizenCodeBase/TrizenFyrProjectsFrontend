@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, CheckCircle } from 'lucide-react';
+import { Loader2, CheckCircle, Users } from 'lucide-react';
 import { API_BASE_URL } from '@/config/api';
+import { useTodayLeadCount } from '@/hooks/useTodayLeadCount';
 
 interface ProjectFunnelFormProps {
   domain: string;
@@ -21,6 +22,7 @@ const ProjectFunnelForm = ({ domain, onSubmit }: ProjectFunnelFormProps) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [whatsappLink, setWhatsappLink] = useState('https://wa.me/918247422730');
+  const { todayCount, weekCount, loading } = useTodayLeadCount();
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -129,9 +131,30 @@ const ProjectFunnelForm = ({ domain, onSubmit }: ProjectFunnelFormProps) => {
         <CardContent className="p-6 text-center">
           <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-green-800 mb-2">Form Submitted Successfully! 🎉</h3>
-          <p className="text-gray-700 mb-4">
+          <p className="text-gray-700 mb-2">
             Your details have been saved! Click below to contact us on WhatsApp and get your FREE PDF! 📱
           </p>
+          
+          {/* Social Proof with Real Count */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-4">
+            <div className="flex items-center justify-center gap-2 text-blue-700 text-xs">
+              <Users className="h-3 w-3" />
+              {loading ? (
+                <span>Loading...</span>
+              ) : (
+                <>
+                  <span className="font-bold">{todayCount || 0} students</span>
+                  <span>claimed their PDF today!</span>
+                </>
+              )}
+            </div>
+            {!loading && weekCount && (
+              <div className="text-xs text-blue-600 mt-1">
+                {weekCount} students this week! 🎉
+              </div>
+            )}
+          </div>
+          
           <Button 
             asChild
             className="bg-green-500 hover:bg-green-600 text-white w-full mb-4"
@@ -161,6 +184,23 @@ const ProjectFunnelForm = ({ domain, onSubmit }: ProjectFunnelFormProps) => {
     <Card>
       <CardHeader>
         <CardTitle>Get Your FREE {domain} Projects PDF</CardTitle>
+        
+        {/* Social Proof with Real Count */}
+        <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+          <Users className="h-4 w-4 text-blue-500" />
+          {loading ? (
+            <span>Loading...</span>
+          ) : (
+            <>
+              <span><strong className="text-blue-600">{todayCount || 0} students</strong> got their PDF today!</span>
+            </>
+          )}
+        </div>
+        {!loading && weekCount && (
+          <div className="text-xs text-gray-500 mt-1">
+            {weekCount} students this week! 🎉
+          </div>
+        )}
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
