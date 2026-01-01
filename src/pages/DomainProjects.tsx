@@ -32,7 +32,6 @@ import { problemService, ProblemStatement, ProblemFilters } from '@/services/pro
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
-import UrgencyBanner from '@/components/UrgencyBanner';
 import SocialProofNotification from '@/components/SocialProofNotification';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
@@ -208,7 +207,6 @@ const DomainProjects = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <UrgencyBanner />
       <Navigation />
       
       {/* Lead Capture Form Section - Add at the top */}
