@@ -32,16 +32,18 @@ import { problemService, ProblemStatement, ProblemFilters } from '@/services/pro
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
-import UrgencyBanner from '@/components/UrgencyBanner';
 import SocialProofNotification from '@/components/SocialProofNotification';
 import { useCart } from '@/contexts/CartContext';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import ProjectFunnelForm from '@/components/ProjectFunnelForm';
+import { useTodayLeadCount } from '@/hooks/useTodayLeadCount';
 
 const DomainProjects = () => {
   const { domain } = useParams<{ domain: string }>();
   const [searchQuery, setSearchQuery] = useState('');
+  const { todayCount, weekCount, loading } = useTodayLeadCount();
   const [filters, setFilters] = useState<ProblemFilters>({
     domain: domain ? decodeURIComponent(domain) : undefined,
     status: 'Active',
@@ -205,8 +207,26 @@ const DomainProjects = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <UrgencyBanner />
       <Navigation />
+      
+      {/* Lead Capture Form Section - Add at the top */}
+      <section className="py-12 bg-gradient-to-r from-primary/10 to-secondary/10">
+        <div className="container mx-auto px-4 max-w-2xl">
+          <ProjectFunnelForm 
+            domain={domainName}
+            onSubmit={(data) => {
+              // Navigate to thank you page
+              navigate('/thank-you', { 
+                state: { 
+                  name: data.lead?.name,
+                  domain: data.lead?.domain,
+                  whatsappLink: data.whatsappLink || 'https://wa.me/918247422730'
+                } 
+              });
+            }}
+          />
+        </div>
+      </section>
       
       {/* Hero Section */}
       <div className="relative bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 overflow-hidden">
@@ -552,6 +572,26 @@ const DomainProjects = () => {
                   <span className="hidden sm:inline">Email Us</span>
                   <span className="sm:hidden">Email</span>
                 </Button>
+              </div>
+
+              {/* Social Proof with Real Count */}
+              <div className="bg-blue-100 border border-blue-300 rounded-lg p-2 mb-3">
+                <div className="flex items-center justify-center gap-2 text-blue-700 text-xs font-semibold">
+                  <Users className="h-3 w-3" />
+                  {loading ? (
+                    <span>Loading...</span>
+                  ) : (
+                    <>
+                      <span className="font-bold">{todayCount || 0} students</span>
+                      <span>claimed today!</span>
+                    </>
+                  )}
+                </div>
+                {!loading && weekCount && (
+                  <div className="text-xs text-blue-600 text-center mt-1">
+                    {weekCount} students this week! 🎉
+                  </div>
+                )}
               </div>
 
               {/* Social Proof */}

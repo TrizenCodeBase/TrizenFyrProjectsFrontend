@@ -11,11 +11,13 @@ interface AnalyticsEvent {
   userAgent: string;
 }
 
+import { API_BASE_URL } from '@/config/api';
+
 class AnalyticsService {
   private baseUrl: string;
 
   constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || 'https://trizenfypcmsbackend.llp.trizenventures.com/api/v1';
+    this.baseUrl = API_BASE_URL;
   }
 
   // Track user actions
