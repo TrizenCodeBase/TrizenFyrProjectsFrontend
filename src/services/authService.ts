@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { resolveApiBaseUrl } from '@/lib/apiBaseUrl';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://trizenfypcmsbackend.llp.trizenventures.com/api/v1';
+const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
 
 // Create axios instance with default config
 const api = axios.create({

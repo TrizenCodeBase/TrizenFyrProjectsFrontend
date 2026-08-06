@@ -1,4 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { resolveApiBaseUrl } from '@/lib/apiBaseUrl';
 
 interface AnalyticsEvent {
   action: string;
@@ -15,7 +16,7 @@ class AnalyticsService {
   private baseUrl: string;
 
   constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || 'https://trizenfypcmsbackend.llp.trizenventures.com/api/v1';
+    this.baseUrl = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
   }
 
   // Track user actions
