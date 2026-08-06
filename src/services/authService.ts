@@ -236,9 +236,18 @@ class AuthService {
     const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
     if (userStr) {
       try {
-        return JSON.parse(userStr);
+        const parsed = JSON.parse(userStr);
+        // Discard data written by an older/incompatible user shape
+        if (!parsed || typeof parsed !== 'object' || !parsed.email) {
+          localStorage.removeItem('user');
+          sessionStorage.removeItem('user');
+          return null;
+        }
+        return parsed;
       } catch (error) {
         console.error('Error parsing stored user:', error);
+        localStorage.removeItem('user');
+        sessionStorage.removeItem('user');
         return null;
       }
     }
