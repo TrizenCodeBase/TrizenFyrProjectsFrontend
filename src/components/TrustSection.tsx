@@ -60,6 +60,20 @@ const TrustSection = () => {
           
           {/* Comprehensive Value Proposition - Like Competitor */}
           <div className="max-w-5xl mx-auto">
+            <p className="text-base md:text-lg text-gray-700 leading-relaxed text-left md:text-justify mb-4">
+              TRIZEN is the academic projects and technical education division of{" "}
+              <a
+                href="https://trizenventures.com?utm_source=chatgpt.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                Trizen Ventures
+              </a>
+              , focused on providing academic project guidance, research support,
+              technical training, workshops, and internships for B.Tech, M.Tech,
+              and PhD students.
+            </p>
             <p className="text-base md:text-lg text-gray-700 leading-relaxed text-left md:text-justify">
               TRIZEN is your trusted partner for academic project support. Our team of engineering project consultants is dedicated to offering comprehensive guidance and practical recommendations tailored to your college projects. Beyond education, our services are designed to enhance your career growth by helping you apply knowledge effectively. At TRIZEN, we prioritize personalized interaction, ensuring our experts guide you in confidently putting theoretical concepts into practice. We are committed to meeting project deadlines and delivering solutions that align with students' unique requirements. Choosing TRIZEN as your academic partner ensures the success and impact of your assignments.
             </p>
